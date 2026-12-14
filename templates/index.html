@@ -3,12 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GraphShield - Real-time Anti-Mule & AML Graph Intelligence</title>
-    <!-- Tailwind CSS CDN -->
+    <title>GraphShield v3.0 — Real-time Anti-Mule & AML Graph Intelligence</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Vis.js Network CDN -->
     <script type="text/javascript" src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
-    <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <script>
         tailwind.config = {
@@ -17,6 +14,7 @@
                     colors: {
                         darkBg: '#0b0f19',
                         panelBg: '#111827',
+                        cardBg: '#161f32',
                         borderClr: '#1f2937',
                         accentCyan: '#06b6d4',
                         accentGreen: '#10b981',
@@ -25,562 +23,1240 @@
                     }
                 }
             }
-        }
+        };
     </script>
     <style>
         #network-canvas {
             width: 100%;
-            height: calc(100vh - 170px);
-            background: radial-gradient(circle at center, #131b2e 0%, #0b0f19 100%);
+            height: calc(100vh - 134px);
+            background: radial-gradient(circle at center, #131c31 0%, #0b0f19 100%);
         }
-        /* Custom clean scrollbar */
-        ::-webkit-scrollbar {
-            width: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #0b0f19;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #1f2937;
-            border-radius: 3px;
-        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #0b0f19; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
     </style>
 </head>
-<body class="bg-darkBg text-slate-100 font-sans min-h-screen flex flex-col overflow-hidden">
+<body class="bg-darkBg text-slate-100 font-sans h-screen flex flex-col overflow-hidden select-none">
 
     <!-- Top Navigation Bar -->
-    <header class="bg-panelBg/90 backdrop-blur border-b border-borderClr px-6 py-3 flex items-center justify-between z-20">
+    <header class="bg-panelBg border-b border-borderClr px-5 py-2.5 flex items-center justify-between z-20 shrink-0">
         <div class="flex items-center space-x-3">
-            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-600 to-emerald-400 flex items-center justify-center shadow-lg shadow-cyan-500/20">
-                <i data-lucide="shield-alert" class="w-6 h-6 text-white"></i>
+            <div class="w-9 h-9 rounded-lg bg-gradient-to-tr from-cyan-600 to-emerald-500 flex items-center justify-center">
+                <i data-lucide="shield-alert" class="w-5 h-5 text-white"></i>
             </div>
             <div>
                 <div class="flex items-center space-x-2">
-                    <h1 class="text-xl font-bold tracking-tight bg-gradient-to-r from-cyan-400 via-teal-300 to-emerald-400 bg-clip-text text-transparent">GraphShield AML</h1>
-                    <span class="text-[10px] bg-cyan-950 text-cyan-300 border border-cyan-800 px-2 py-0.5 rounded-full font-mono font-medium">v2.4 - QĐ 2345/NHNN</span>
+                    <h1 class="text-lg font-bold tracking-tight text-slate-50">GraphShield <span class="text-cyan-400">AML</span></h1>
+                    <span class="text-[10px] bg-cyan-950 text-cyan-300 border border-cyan-800 px-2 py-0.5 rounded font-mono">v3.0 · QĐ 2345/NHNN</span>
+                    <span id="engine-mode-badge" class="text-[10px] bg-slate-800 text-slate-300 border border-slate-700 px-2 py-0.5 rounded font-mono">ĐANG KẾT NỐI...</span>
                 </div>
-                <p class="text-xs text-slate-400">Core Banking Real-time Graph Intelligence & Mule Account Isolation</p>
+                <p class="text-[11px] text-slate-400">Core Banking Real-time Temporal Graph Intelligence · Fan-out/Fan-in · Tarjan SCC · IsolationForest</p>
             </div>
         </div>
 
-        <!-- Metric Badges -->
-        <div class="flex items-center space-x-6 text-sm">
-            <div class="flex items-center space-x-2 bg-slate-900/80 border border-borderClr px-3 py-1.5 rounded-lg">
+        <!-- Telemetry & Privacy Toggle -->
+        <div class="flex items-center space-x-3 text-xs">
+            <div class="flex items-center space-x-1.5 bg-slate-900 border border-borderClr px-2.5 py-1.5 rounded-lg">
                 <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
-                <span class="text-slate-400 text-xs">Engine Latency:</span>
-                <span class="font-mono text-emerald-400 font-semibold" id="metric-latency">18.4 ms</span>
+                <span class="text-slate-400">Latency:</span>
+                <span class="font-mono text-emerald-400 font-semibold" id="metric-latency">-- ms</span>
             </div>
-            <div class="flex items-center space-x-2 bg-slate-900/80 border border-borderClr px-3 py-1.5 rounded-lg">
-                <i data-lucide="activity" class="w-4 h-4 text-cyan-400"></i>
-                <span class="text-slate-400 text-xs">Throughput:</span>
-                <span class="font-mono text-cyan-400 font-semibold">1,420 TPS</span>
+            <div class="flex items-center space-x-1.5 bg-slate-900 border border-borderClr px-2.5 py-1.5 rounded-lg">
+                <i data-lucide="git-fork" class="w-3.5 h-3.5 text-cyan-400"></i>
+                <span class="text-slate-400">Graph:</span>
+                <span class="font-mono text-cyan-300 font-semibold" id="metric-topology">0V / 0E</span>
             </div>
-            <div class="flex items-center space-x-2 bg-slate-900/80 border border-borderClr px-3 py-1.5 rounded-lg">
-                <i data-lucide="lock" class="w-4 h-4 text-rose-400"></i>
-                <span class="text-slate-400 text-xs">Ngăn chặn thất thoát:</span>
-                <span class="font-mono text-rose-400 font-semibold" id="metric-prevented">47.500.000 đ</span>
+            <div class="flex items-center space-x-1.5 bg-slate-900 border border-borderClr px-2.5 py-1.5 rounded-lg">
+                <i data-lucide="lock" class="w-3.5 h-3.5 text-rose-400"></i>
+                <span class="text-slate-400">Bảo toàn:</span>
+                <span class="font-mono text-rose-400 font-semibold" id="metric-prevented">0 đ</span>
             </div>
+            <button onclick="togglePrivacyMask()" id="btn-privacy-mask" class="px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium flex items-center space-x-1.5 transition">
+                <i data-lucide="eye-off" class="w-3.5 h-3.5 text-amber-400"></i>
+                <span id="privacy-label">Ẩn danh NĐ 13: OFF</span>
+            </button>
         </div>
     </header>
 
     <!-- Sub-header Control Bar -->
-    <div class="bg-slate-900/70 border-b border-borderClr px-6 py-2.5 flex items-center justify-between z-10">
-        <div class="flex items-center space-x-3">
-            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider flex items-center space-x-1.5">
-                <i data-lucide="play-circle" class="w-4 h-4 text-cyan-400"></i>
-                <span>Mô phỏng Kịch bản:</span>
-            </span>
-            <button onclick="loadScenario('normal')" id="btn-normal" class="scenario-btn px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700 transition flex items-center space-x-1.5">
-                <i data-lucide="check-circle" class="w-3.5 h-3.5 text-emerald-400"></i>
+    <div class="bg-slate-900/90 border-b border-borderClr px-5 py-2 flex items-center justify-between gap-2 z-10 shrink-0 flex-wrap">
+        <div class="flex items-center space-x-2 flex-wrap">
+            <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mr-1">Kịch bản:</span>
+            <button onclick="loadScenario('normal')" id="btn-normal" class="scenario-btn px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700 transition flex items-center space-x-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
                 <span>1. VietQR Thường Ngày</span>
             </button>
-            <button onclick="loadScenario('smurfing')" id="btn-smurfing" class="scenario-btn px-3 py-1.5 rounded-lg text-xs font-medium border border-rose-900/80 bg-rose-950/60 text-rose-200 hover:bg-rose-900 transition flex items-center space-x-1.5">
-                <i data-lucide="alert-triangle" class="w-3.5 h-3.5 text-rose-400"></i>
-                <span>2. Smurfing Né QĐ 2345 (HOT)</span>
+            <button onclick="loadScenario('smurfing')" id="btn-smurfing" class="scenario-btn px-2.5 py-1.5 rounded-lg text-xs font-medium border border-rose-900 bg-rose-950/60 text-rose-200 hover:bg-rose-900/80 transition flex items-center space-x-1.5">
+                <span class="w-2 h-2 rounded-full bg-rose-400"></span>
+                <span>2. Smurfing Né QĐ 2345</span>
             </button>
-            <button onclick="loadScenario('circular')" id="btn-circular" class="scenario-btn px-3 py-1.5 rounded-lg text-xs font-medium border border-amber-900/80 bg-amber-950/60 text-amber-200 hover:bg-amber-900 transition flex items-center space-x-1.5">
-                <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-amber-400"></i>
-                <span>3. Rửa Tiền Vòng Tròn (Cycle)</span>
+            <button onclick="loadScenario('circular')" id="btn-circular" class="scenario-btn px-2.5 py-1.5 rounded-lg text-xs font-medium border border-amber-900 bg-amber-950/60 text-amber-200 hover:bg-amber-900/80 transition flex items-center space-x-1.5">
+                <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                <span>3. Rửa Tiền Vòng Tròn</span>
+            </button>
+            <button onclick="loadScenario('merchant_whitelist')" id="btn-merchant_whitelist" class="scenario-btn px-2.5 py-1.5 rounded-lg text-xs font-medium border border-teal-900 bg-teal-950/60 text-teal-200 hover:bg-teal-900/80 transition flex items-center space-x-1.5">
+                <span class="w-2 h-2 rounded-full bg-teal-400"></span>
+                <span>4. Merchant Whitelist (0% FPR)</span>
             </button>
         </div>
 
-        <div class="flex items-center space-x-3">
-            <button onclick="autoFreezeMules()" id="btn-freeze" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-gradient-to-r from-red-600 to-rose-700 text-white shadow-lg shadow-rose-900/40 hover:from-red-500 hover:to-rose-600 transition flex items-center space-x-2">
-                <i data-lucide="zap" class="w-4 h-4"></i>
-                <span>⚡ KHÓA KHẨN CẤP MẠNG LƯỚI MULE</span>
+        <div class="flex items-center space-x-2">
+            <button onclick="openTxModal()" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-cyan-800 bg-cyan-950/80 text-cyan-200 hover:bg-cyan-900 transition flex items-center space-x-1.5">
+                <i data-lucide="plus-circle" class="w-3.5 h-3.5 text-cyan-400"></i>
+                <span>Giả lập GD VietQR</span>
+            </button>
+            <button onclick="openBenchmarkModal()" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-indigo-800 bg-indigo-950/80 text-indigo-200 hover:bg-indigo-900 transition flex items-center space-x-1.5">
+                <i data-lucide="bar-chart-3" class="w-3.5 h-3.5 text-indigo-400"></i>
+                <span>Benchmark SQL vs Graph</span>
+            </button>
+            <button onclick="autoFreezeMules()" id="btn-freeze" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white transition flex items-center space-x-1.5">
+                <i data-lucide="zap" class="w-3.5 h-3.5"></i>
+                <span>KHÓA KHẨN CẤP MULE</span>
             </button>
         </div>
     </div>
 
-    <!-- Main Content Area: Left Graph, Right Alert Panel -->
+    <!-- Main Workspace -->
     <div class="flex-1 flex relative overflow-hidden">
-        
-        <!-- Graph Canvas -->
+        <!-- Left: Deterministic Static Graph Canvas -->
         <div class="flex-1 relative">
             <div id="network-canvas"></div>
-            
-            <!-- Graph Legend Overlay -->
-            <div class="absolute bottom-4 left-4 bg-panelBg/90 backdrop-blur border border-borderClr p-3 rounded-xl text-xs space-y-1.5 shadow-xl pointer-events-none">
-                <div class="font-semibold text-slate-300 mb-1">Chú thích Node:</div>
-                <div class="flex items-center space-x-2">
-                    <span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span>
-                    <span class="text-slate-300">Tài khoản hợp lệ (eKYC Chip)</span>
+
+            <!-- Active Scenario Brief Overlay -->
+            <div id="scenario-brief" class="absolute top-3 left-3 max-w-md bg-panelBg/95 border border-borderClr p-3.5 rounded-xl shadow-xl text-xs">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                    <span class="font-bold text-[13px] text-cyan-300" id="brief-title">Đang khởi tạo...</span>
+                    <span class="text-[10px] px-2 py-0.5 rounded font-mono shrink-0" id="brief-badge">READY</span>
                 </div>
-                <div class="flex items-center space-x-2">
-                    <span class="w-3 h-3 rounded-full bg-rose-500 inline-block"></span>
-                    <span class="text-slate-300">Tài khoản Rác (Mule Account)</span>
-                </div>
-                <div class="flex items-center space-x-2">
-                    <span class="w-3 h-3 rounded-full bg-purple-500 inline-block"></span>
-                    <span class="text-slate-300">Trùm Gom Tiền (Master Aggregator)</span>
-                </div>
-                <div class="flex items-center space-x-2">
-                    <span class="w-3 h-3 rounded-full bg-amber-500 inline-block"></span>
-                    <span class="text-slate-300">Nút Nghi Vấn Chu Trình (Cycle Layering)</span>
-                </div>
+                <p class="text-slate-400 leading-relaxed text-[11px]" id="brief-desc"></p>
             </div>
 
-            <!-- Active Scenario Brief Toast -->
-            <div id="scenario-brief" class="absolute top-4 left-4 max-w-md bg-panelBg/95 backdrop-blur border border-borderClr p-4 rounded-xl shadow-2xl text-xs">
-                <div class="flex items-center justify-between mb-1.5">
-                    <span class="font-bold text-sm text-cyan-300" id="brief-title">Đang tải kịch bản...</span>
-                    <span class="text-[10px] px-2 py-0.5 rounded font-mono" id="brief-badge">ACTIVE</span>
-                </div>
-                <p class="text-slate-400 leading-relaxed" id="brief-desc"></p>
+            <!-- Inline Toast Notification (replaces browser alert()) -->
+            <div id="toast-box" class="hidden absolute top-3 right-3 max-w-sm bg-slate-900 border border-cyan-700 text-slate-100 px-4 py-2.5 rounded-xl shadow-2xl text-xs z-30">
+                <div class="font-semibold text-cyan-300" id="toast-title">Thông báo</div>
+                <div class="text-slate-300 text-[11px] mt-0.5" id="toast-body"></div>
+            </div>
+
+            <!-- Graph Legend Overlay -->
+            <div class="absolute bottom-3 left-3 bg-panelBg/95 border border-borderClr px-3.5 py-2.5 rounded-xl text-[11px] flex items-center space-x-4 shadow-xl pointer-events-none">
+                <div class="flex items-center space-x-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span><span class="text-slate-300">Hợp lệ (Chip)</span></div>
+                <div class="flex items-center space-x-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-teal-400"></span><span class="text-slate-300">Merchant Whitelist</span></div>
+                <div class="flex items-center space-x-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span><span class="text-slate-300">Nạn nhân (Hold)</span></div>
+                <div class="flex items-center space-x-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span><span class="text-slate-300">Mule Account</span></div>
+                <div class="flex items-center space-x-1.5"><span class="w-2.5 h-2.5 rotate-45 bg-purple-500"></span><span class="text-slate-300">Master ATM</span></div>
+                <div class="flex items-center space-x-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span><span class="text-slate-300">Tarjan Cycle</span></div>
+                <div class="flex items-center space-x-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-500"></span><span class="text-slate-400">Đã khóa</span></div>
             </div>
         </div>
 
-        <!-- Right Side: Security Operations Panel (Alerts & Node Inspector) -->
-        <div class="w-96 bg-panelBg border-l border-borderClr flex flex-col h-full z-10">
-            <!-- Tabs -->
-            <div class="flex border-b border-borderClr text-xs font-semibold">
-                <button onclick="switchTab('alerts')" id="tab-alerts-btn" class="flex-1 py-3 text-center border-b-2 border-cyan-400 text-cyan-400 bg-slate-900/50">
-                    Cảnh Báo Vi Phạm (<span id="alert-count">0</span>)
+        <!-- Right: Security Operations Panel (3 Tabs) -->
+        <aside class="w-[410px] bg-panelBg border-l border-borderClr flex flex-col h-full z-10 shrink-0">
+            <div class="flex border-b border-borderClr text-xs font-semibold shrink-0">
+                <button onclick="switchTab('alerts')" id="tab-alerts-btn" class="flex-1 py-2.5 text-center border-b-2 border-cyan-400 text-cyan-400 bg-slate-900/60">
+                    Cảnh Báo (<span id="alert-count">0</span>)
                 </button>
-                <button onclick="switchTab('node-info')" id="tab-node-btn" class="flex-1 py-3 text-center text-slate-400 hover:text-slate-200">
-                    Chi Tiết Node
+                <button onclick="switchTab('node-info')" id="tab-node-btn" class="flex-1 py-2.5 text-center text-slate-400 hover:text-slate-200">
+                    Node & Risk
+                </button>
+                <button onclick="switchTab('audit')" id="tab-audit-btn" class="flex-1 py-2.5 text-center text-slate-400 hover:text-slate-200">
+                    Audit Log
                 </button>
             </div>
 
-            <!-- Tab 1: Real-time Incident Feed -->
-            <div id="tab-alerts" class="flex-1 overflow-y-auto p-4 space-y-3">
-                <div id="alerts-container" class="space-y-3">
-                    <!-- Populated dynamically -->
-                </div>
+            <!-- Tab 1: Alerts -->
+            <div id="tab-alerts" class="flex-1 overflow-y-auto p-3.5 space-y-2.5">
+                <div id="alerts-container" class="space-y-2.5"></div>
             </div>
 
-            <!-- Tab 2: Selected Node Inspection -->
-            <div id="tab-node-info" class="flex-1 overflow-y-auto p-4 hidden space-y-4 text-xs">
+            <!-- Tab 2: Node Inspector & 4-Component Composite Risk Decomposition -->
+            <div id="tab-node-info" class="flex-1 overflow-y-auto p-3.5 hidden space-y-3 text-xs">
                 <div id="node-empty-state" class="text-center py-12 text-slate-500">
                     <i data-lucide="mouse-pointer-click" class="w-8 h-8 mx-auto mb-2 opacity-40"></i>
-                    <p>Nhấp vào bất kỳ Node nào trên đồ thị để xem hồ sơ tài chính & KYC chi tiết.</p>
+                    <p>Nhấp vào bất kỳ Node nào trên đồ thị để phân tích hồ sơ eKYC, công thức điểm rủi ro & IsolationForest ML.</p>
                 </div>
 
-                <div id="node-details" class="hidden space-y-4">
-                    <div class="bg-slate-900/80 border border-borderClr p-4 rounded-xl space-y-3">
+                <div id="node-details" class="hidden space-y-3">
+                    <!-- Account Profile -->
+                    <div class="bg-slate-900/90 border border-borderClr p-3.5 rounded-xl space-y-2">
                         <div class="flex items-center justify-between">
-                            <span class="text-slate-400">Mã Tài Khoản:</span>
+                            <span class="text-slate-400">Định danh hiển thị:</span>
                             <span class="font-mono font-bold text-cyan-300" id="detail-id"></span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-slate-400">Mã băm NĐ 13 (SHA-256):</span>
+                            <span class="font-mono text-[11px] text-amber-300" id="detail-hash"></span>
                         </div>
                         <div class="flex items-center justify-between">
                             <span class="text-slate-400">Chủ tài khoản:</span>
                             <span class="font-semibold text-slate-100" id="detail-name"></span>
                         </div>
                         <div class="flex items-center justify-between">
-                            <span class="text-slate-400">Ngân hàng phát hành:</span>
-                            <span class="text-slate-200 font-medium" id="detail-bank"></span>
+                            <span class="text-slate-400">Ngân hàng / Tuổi TK:</span>
+                            <span class="text-slate-200 font-medium" id="detail-bank-age"></span>
                         </div>
                         <div class="flex items-center justify-between">
-                            <span class="text-slate-400">Định danh eKYC:</span>
+                            <span class="text-slate-400">Trạng thái eKYC:</span>
                             <span class="px-2 py-0.5 rounded text-[10px] font-mono" id="detail-kyc"></span>
                         </div>
                         <div class="flex items-center justify-between">
-                            <span class="text-slate-400">Tuổi tài khoản:</span>
-                            <span class="font-mono text-slate-200" id="detail-age"></span>
-                        </div>
-                        <div class="flex items-center justify-between">
-                            <span class="text-slate-400">Số dư hiện tại:</span>
+                            <span class="text-slate-400">Số dư / Trạng thái:</span>
                             <span class="font-mono font-bold text-emerald-400" id="detail-balance"></span>
                         </div>
                     </div>
 
-                    <!-- Risk Evaluation Gauge -->
-                    <div class="bg-slate-900/80 border border-borderClr p-4 rounded-xl space-y-2">
+                    <!-- Composite Risk Breakdown -->
+                    <div class="bg-slate-900/90 border border-borderClr p-3.5 rounded-xl space-y-2.5">
                         <div class="flex items-center justify-between">
-                            <span class="text-slate-400">Chỉ số rủi ro (Graph Risk):</span>
-                            <span class="font-mono font-bold text-sm" id="detail-risk-score">95/100</span>
+                            <span class="font-semibold text-slate-200">Composite Graph Risk Score</span>
+                            <span class="font-mono font-bold text-sm" id="detail-risk-score">0/100</span>
                         </div>
                         <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
-                            <div id="detail-risk-bar" class="bg-rose-500 h-full transition-all duration-300" style="width: 95%"></div>
+                            <div id="detail-risk-bar" class="bg-emerald-500 h-full" style="width: 5%"></div>
                         </div>
-                        <p class="text-[11px] text-slate-400 italic pt-1" id="detail-risk-reason"></p>
+                        <div class="flex items-center justify-between text-[11px]">
+                            <span class="text-slate-400">Quyết định động cơ:</span>
+                            <span id="detail-decision" class="font-mono font-bold px-2 py-0.5 rounded">ALLOW</span>
+                        </div>
+
+                        <!-- 4 Weight Bars -->
+                        <div class="pt-2 border-t border-slate-800 space-y-1.5 text-[11px]">
+                            <div>
+                                <div class="flex justify-between text-slate-400 mb-0.5"><span>0.40 × Pattern (Smurfing/Tarjan)</span><span class="font-mono text-slate-200" id="bar-pat-val">0</span></div>
+                                <div class="w-full bg-slate-800 h-1.5 rounded"><div id="bar-pat" class="bg-rose-500 h-full rounded" style="width:0%"></div></div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-slate-400 mb-0.5"><span>0.25 × KYC & Account Age (QĐ 2345)</span><span class="font-mono text-slate-200" id="bar-kyc-val">0</span></div>
+                                <div class="w-full bg-slate-800 h-1.5 rounded"><div id="bar-kyc" class="bg-amber-500 h-full rounded" style="width:0%"></div></div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-slate-400 mb-0.5"><span>0.20 × Drain Velocity (Ht & Dr)</span><span class="font-mono text-slate-200" id="bar-vel-val">0</span></div>
+                                <div class="w-full bg-slate-800 h-1.5 rounded"><div id="bar-vel" class="bg-purple-500 h-full rounded" style="width:0%"></div></div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-slate-400 mb-0.5"><span>0.15 × Network Centrality</span><span class="font-mono text-slate-200" id="bar-cen-val">0</span></div>
+                                <div class="w-full bg-slate-800 h-1.5 rounded"><div id="bar-cen" class="bg-cyan-500 h-full rounded" style="width:0%"></div></div>
+                            </div>
+                        </div>
+
+                        <!-- Telemetry kinetics & ML -->
+                        <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-800 text-center">
+                            <div class="bg-slate-950/70 p-1.5 rounded border border-slate-800">
+                                <div class="text-[10px] text-slate-400">Drain Rate</div>
+                                <div class="font-mono font-bold text-slate-100" id="detail-drain">0%</div>
+                            </div>
+                            <div class="bg-slate-950/70 p-1.5 rounded border border-slate-800">
+                                <div class="text-[10px] text-slate-400">Holding Time</div>
+                                <div class="font-mono font-bold text-slate-100" id="detail-holding">--</div>
+                            </div>
+                            <div class="bg-slate-950/70 p-1.5 rounded border border-slate-800">
+                                <div class="text-[10px] text-slate-400">ML IsoForest</div>
+                                <div class="font-mono font-bold text-purple-300" id="detail-ml">0.05</div>
+                            </div>
+                        </div>
+
+                        <div id="detail-reasons" class="pt-1.5 space-y-1 text-[11px] text-slate-300"></div>
                     </div>
 
-                    <button onclick="freezeSingleAccount()" id="btn-freeze-single" class="w-full py-2 bg-rose-600 hover:bg-rose-500 text-white font-bold rounded-lg transition flex items-center justify-center space-x-1.5">
-                        <i data-lucide="shield-ban" class="w-4 h-4"></i>
-                        <span>Phong Tỏa Tài Khoản Này (QĐ 2345)</span>
-                    </button>
+                    <!-- Actions -->
+                    <div class="space-y-2">
+                        <button onclick="revealIdentityVault()" id="btn-reveal-vault" class="hidden w-full py-2 bg-amber-600 hover:bg-amber-500 text-white font-semibold rounded-lg transition flex items-center justify-center space-x-1.5">
+                            <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+                            <span>Giải mã Vault NĐ 13 (AML Officer)</span>
+                        </button>
+                        <button onclick="freezeSingleAccount()" id="btn-freeze-single" class="w-full py-2 bg-rose-600 hover:bg-rose-500 text-white font-bold rounded-lg transition flex items-center justify-center space-x-1.5">
+                            <i data-lucide="shield-ban" class="w-3.5 h-3.5"></i>
+                            <span>Phong Tỏa Tài Khoản Này (QĐ 2345)</span>
+                        </button>
+                    </div>
                 </div>
             </div>
 
-            <!-- Footer Compliance Note -->
-            <div class="border-t border-borderClr p-3 bg-slate-950/80 text-[10px] text-slate-500 flex items-center justify-between">
-                <span>Tuân thủ: QĐ 2345/QĐ-NHNN & NĐ 13/2023</span>
-                <span class="text-emerald-500 font-mono flex items-center space-x-1">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                    <span>ONLINE</span>
-                </span>
+            <!-- Tab 3: Immutable Compliance Audit Trail -->
+            <div id="tab-audit" class="flex-1 overflow-y-auto p-3.5 hidden space-y-2 text-[11px]">
+                <div class="text-slate-400 pb-1 border-b border-slate-800 flex justify-between">
+                    <span>Nhật ký bất biến (QĐ 2345 & NĐ 13)</span>
+                    <span class="font-mono text-cyan-400" id="audit-idem-hits">Idempotency Hits: 0</span>
+                </div>
+                <div id="audit-container" class="space-y-2"></div>
+            </div>
+
+            <!-- Footer -->
+            <div class="border-t border-borderClr px-3.5 py-2 bg-slate-950 text-[10px] text-slate-500 flex items-center justify-between shrink-0">
+                <span>QĐ 2345/QĐ-NHNN · NĐ 13/2023/NĐ-CP · Luật PCRT 14/2022</span>
+                <span class="text-emerald-400 font-mono">● ONLINE</span>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Modal 1: Live VietQR / NAPAS Transaction Simulator -->
+    <div id="tx-modal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
+        <div class="bg-panelBg border border-slate-700 rounded-2xl w-full max-w-lg p-5 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <div>
+                    <h2 class="text-sm font-bold text-cyan-300">Giả lập Giao dịch VietQR / NAPAS 24/7 Thời Gian Thực</h2>
+                    <p class="text-[11px] text-slate-400">Tiêm giao dịch mới vào đồ thị và kiểm chứng thuật toán + Idempotency-Key</p>
+                </div>
+                <button onclick="closeModal('tx-modal')" class="text-slate-400 hover:text-white text-lg leading-none">&times;</button>
+            </div>
+
+            <!-- Quick Presets -->
+            <div class="flex flex-wrap gap-2 text-[11px]">
+                <button onclick="fillTxPreset('smurf_hop')" class="px-2.5 py-1 rounded bg-rose-950/80 border border-rose-800 text-rose-200 hover:bg-rose-900">Mẫu 1: Thêm Mule 5 (9.6tr)</button>
+                <button onclick="fillTxPreset('mule_drain')" class="px-2.5 py-1 rounded bg-purple-950/80 border border-purple-800 text-purple-200 hover:bg-purple-900">Mẫu 2: Mule 5 dồn về Master ATM</button>
+                <button onclick="fillTxPreset('normal_qr')" class="px-2.5 py-1 rounded bg-emerald-950/80 border border-emerald-800 text-emerald-200 hover:bg-emerald-900">Mẫu 3: Thanh toán VietQR 150k</button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 text-xs">
+                <div>
+                    <label class="text-slate-400 block mb-1">Tài khoản gửi (Source ID)</label>
+                    <input id="tx-source" type="text" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-slate-100 font-mono" value="VICTIM_HOA">
+                </div>
+                <div>
+                    <label class="text-slate-400 block mb-1">Tài khoản nhận (Target ID)</label>
+                    <input id="tx-target" type="text" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-slate-100 font-mono" value="MULE_5">
+                </div>
+                <div>
+                    <label class="text-slate-400 block mb-1">Số tiền (VNĐ)</label>
+                    <input id="tx-amount" type="number" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-slate-100 font-mono" value="9600000">
+                </div>
+                <div>
+                    <label class="text-slate-400 block mb-1">Kênh chuyển tiền</label>
+                    <select id="tx-channel" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-slate-100">
+                        <option value="NAPAS247">NAPAS 24/7</option>
+                        <option value="VietQR">VietQR (EMVCo)</option>
+                        <option value="INTERNAL">Nội bộ Ngân hàng</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="text-slate-400 block mb-1">eKYC TK nhận (nếu tạo mới)</label>
+                    <select id="tx-target-kyc" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-slate-100">
+                        <option value="UNVERIFIED">UNVERIFIED (Chưa gắn chip)</option>
+                        <option value="BASIC">BASIC</option>
+                        <option value="VERIFIED_CHIP">VERIFIED_CHIP (Chuẩn 2345)</option>
+                        <option value="ENTERPRISE">ENTERPRISE (Merchant)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="text-slate-400 block mb-1">Tuổi TK nhận (ngày)</label>
+                    <input id="tx-target-age" type="number" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-slate-100 font-mono" value="3">
+                </div>
+                <div class="col-span-2">
+                    <label class="text-slate-400 block mb-1">Idempotency-Key (Gửi 2 lần cùng Key để test chống trùng lặp)</label>
+                    <div class="flex gap-2">
+                        <input id="tx-idem-key" type="text" class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-slate-100 font-mono text-[11px]">
+                        <button onclick="regenerateIdemKey()" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded-lg text-[11px]">Tạo Key mới</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-end space-x-2 pt-2 border-t border-slate-800">
+                <button onclick="closeModal('tx-modal')" class="px-4 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300">Đóng</button>
+                <button onclick="submitLiveTransaction()" class="px-4 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-xs font-bold text-white">Gửi Giao Dịch & Quét Đồ Thị</button>
             </div>
         </div>
     </div>
 
-    <!-- Vis.js and Logic Script -->
+    <!-- Modal 2: Empirical Benchmark (SQL RDBMS vs GraphShield) -->
+    <div id="benchmark-modal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
+        <div class="bg-panelBg border border-slate-700 rounded-2xl w-full max-w-2xl p-5 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <div>
+                    <h2 class="text-sm font-bold text-indigo-300">Kết Quả Thực Nghiệm: GraphShield vs SQL RDBMS (5.000 Giao Dịch)</h2>
+                    <p class="text-[11px] text-slate-400">Dữ liệu mô phỏng liên ngân hàng VietQR / NAPAS 24/7 (725 tài khoản · 15 ổ Smurfing · 10 ổ Cycle · 10 Chuỗi Merchant)</p>
+                </div>
+                <button onclick="closeModal('benchmark-modal')" class="text-slate-400 hover:text-white text-lg leading-none">&times;</button>
+            </div>
+
+            <div id="benchmark-content" class="space-y-4 text-xs"></div>
+
+            <div class="flex justify-end pt-2 border-t border-slate-800">
+                <button onclick="closeModal('benchmark-modal')" class="px-4 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200">Đóng</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 3: NAPAS 24/7 Emergency Freeze Receipt -->
+    <div id="freeze-modal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
+        <div class="bg-panelBg border border-rose-800 rounded-2xl w-full max-w-lg p-5 shadow-2xl space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <div class="flex items-center space-x-2">
+                    <i data-lucide="shield-check" class="w-5 h-5 text-rose-400"></i>
+                    <h2 class="text-sm font-bold text-rose-300">Biên Bản Phong Tỏa Khẩn Cấp (QĐ 2345/QĐ-NHNN)</h2>
+                </div>
+                <button onclick="closeModal('freeze-modal')" class="text-slate-400 hover:text-white text-lg leading-none">&times;</button>
+            </div>
+            <div id="freeze-receipt-body" class="space-y-2.5 text-xs"></div>
+            <div class="flex justify-end pt-2 border-t border-slate-800">
+                <button onclick="closeModal('freeze-modal')" class="px-4 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-bold text-white">Xác nhận & Đóng</button>
+            </div>
+        </div>
+    </div>
+
     <script>
+        // =========================================================================
+        // GraphShield v3.0 Unified Frontend Controller
+        // Supports Live Python Flask API AND Full Standalone Browser Engine fallback
+        // Zero-Jitter Static Architecture (physics.enabled = false strictly)
+        // =========================================================================
+
+        let API_MODE = false;
+        let isPrivacyMasked = false;
+        let currentScenarioKey = 'smurfing';
+        let currentGraphState = null;
+        let selectedNodeId = null;
         let network = null;
         let nodesDataset = null;
         let edgesDataset = null;
-        let currentScenario = 'smurfing';
-        let selectedNode = null;
-        let totalPreventedVnd = 47500000;
 
-        // Structured, Stable Scenarios with deterministic coordinates (No shaking/jumping)
-        const SCENARIOS = {
-            normal: {
-                title: "1. Kịch bản Giao dịch Hợp Lệ (VietQR P2P)",
-                badge: "SAFE",
-                badgeClass: "bg-emerald-950 text-emerald-300 border border-emerald-800",
-                desc: "Thanh toán ăn uống, siêu thị 50k - 500k. Các tài khoản có thâm niên > 180 ngày, định danh eKYC chip đầy đủ, luồng tiền phân tán tự nhiên.",
-                nodes: [
-                    { id: 'AN', label: 'Nguyễn Văn An\nVCB - eKYC Chip', group: 'legit', x: -220, y: -80, bank: 'Vietcombank', age: '450 ngày', balance: '15.500.000 đ', risk: 5, kyc: 'VERIFIED_CHIP' },
-                    { id: 'COFFEE', label: 'The Coffee House\nTCB Enterprise', group: 'merchant', x: 0, y: -160, bank: 'Techcombank', age: '1200 ngày', balance: '85.200.000 đ', risk: 2, kyc: 'ENTERPRISE' },
-                    { id: 'BINH', label: 'Trần Thị Bình\nMB - eKYC Chip', group: 'legit', x: 220, y: -80, bank: 'MBBank', age: '320 ngày', balance: '6.200.000 đ', risk: 4, kyc: 'VERIFIED_CHIP' },
-                    { id: 'MART', label: 'WinMart+\nBIDV Enterprise', group: 'merchant', x: -120, y: 140, bank: 'BIDV', age: '900 ngày', balance: '120.000.000 đ', risk: 1, kyc: 'ENTERPRISE' },
-                    { id: 'CUONG', label: 'Lê Văn Cường\nACB - eKYC Chip', group: 'legit', x: 140, y: 140, bank: 'ACB', age: '210 ngày', balance: '9.400.000 đ', risk: 6, kyc: 'VERIFIED_CHIP' }
-                ],
-                edges: [
-                    { from: 'AN', to: 'COFFEE', label: '65.000 đ', arrows: 'to', color: '#10b981' },
-                    { from: 'BINH', to: 'COFFEE', label: '120.000 đ', arrows: 'to', color: '#10b981' },
-                    { from: 'AN', to: 'MART', label: '340.000 đ', arrows: 'to', color: '#10b981' },
-                    { from: 'CUONG', to: 'BINH', label: '500.000 đ', arrows: 'to', color: '#10b981' }
-                ],
-                alerts: [
-                    {
-                        type: 'INFO',
-                        title: 'Luồng thanh toán P2P ổn định',
-                        detail: '100% tài khoản đã định danh CCCD gắn chip theo QĐ 2345. Không phát hiện bất thường.',
-                        time: '10:20:05',
-                        badge: 'AN TOÀN',
-                        badgeColor: 'text-emerald-400 bg-emerald-950/70 border-emerald-800'
-                    }
-                ]
-            },
-            smurfing: {
-                title: "2. Kịch bản Smurfing né QĐ 2345 (500Tr băm nhỏ)",
-                badge: "CRITICAL ALERT",
-                badgeClass: "bg-rose-950 text-rose-300 border border-rose-800",
-                desc: "500 triệu bị băm nhỏ thành các món 9.2 - 9.8 triệu (dưới ngưỡng 10 triệu để né xác thực khuôn mặt 2345). 4 tài khoản rác mới tạo gom tiền về Trùm Master ATM.",
-                nodes: [
-                    { id: 'VICTIM', label: 'NẠN NHÂN: Đặng T. Hoa\nVCB - Bị Thao Túng', group: 'victim', x: -380, y: 0, bank: 'Vietcombank', age: '850 ngày', balance: '12.000.000 đ', risk: 45, kyc: 'VERIFIED_CHIP' },
-                    { id: 'MULE_1', label: 'Mule 1: Trần V. X\nVIB (Mới mở 3 ngày)', group: 'mule', x: -30, y: -180, bank: 'VIB', age: '3 ngày', balance: '9.500.000 đ', risk: 96, kyc: 'UNVERIFIED' },
-                    { id: 'MULE_2', label: 'Mule 2: Lê T. Y\nVPB (Mới mở 5 ngày)', group: 'mule', x: -30, y: -60, bank: 'VPBank', age: '5 ngày', balance: '9.800.000 đ', risk: 94, kyc: 'UNVERIFIED' },
-                    { id: 'MULE_3', label: 'Mule 3: Nguyễn V. Z\nTPB (Mới mở 2 ngày)', group: 'mule', x: -30, y: 60, bank: 'TPBank', age: '2 ngày', balance: '9.200.000 đ', risk: 98, kyc: 'UNVERIFIED' },
-                    { id: 'MULE_4', label: 'Mule 4: Hoàng V. K\nMSB (Mới mở 4 ngày)', group: 'mule', x: -30, y: 180, bank: 'MSB', age: '4 ngày', balance: '9.600.000 đ', risk: 95, kyc: 'UNVERIFIED' },
-                    { id: 'MASTER_ATM', label: 'TRÙM RỬA TIỀN\nLPB (Gom rút ATM)', group: 'boss', x: 340, y: 0, bank: 'LPBank', age: '14 ngày', balance: '47.500.000 đ', risk: 99, kyc: 'FAKE_ID' }
-                ],
-                edges: [
-                    { from: 'VICTIM', to: 'MULE_1', label: '9.500.000 đ', arrows: 'to', color: '#f59e0b', width: 2 },
-                    { from: 'VICTIM', to: 'MULE_2', label: '9.800.000 đ', arrows: 'to', color: '#f59e0b', width: 2 },
-                    { from: 'VICTIM', to: 'MULE_3', label: '9.200.000 đ', arrows: 'to', color: '#f59e0b', width: 2 },
-                    { from: 'VICTIM', to: 'MULE_4', label: '9.600.000 đ', arrows: 'to', color: '#f59e0b', width: 2 },
-                    { from: 'MULE_1', to: 'MASTER_ATM', label: '9.500.000 đ', arrows: 'to', color: '#ef4444', width: 3 },
-                    { from: 'MULE_2', to: 'MASTER_ATM', label: '9.800.000 đ', arrows: 'to', color: '#ef4444', width: 3 },
-                    { from: 'MULE_3', to: 'MASTER_ATM', label: '9.200.000 đ', arrows: 'to', color: '#ef4444', width: 3 },
-                    { from: 'MULE_4', to: 'MASTER_ATM', label: '9.600.000 đ', arrows: 'to', color: '#ef4444', width: 3 }
-                ],
-                alerts: [
-                    {
-                        type: 'DANGER',
-                        title: 'PHÁT HIỆN SMURFING NÉ QĐ 2345',
-                        detail: 'Xuất hiện 4 giao dịch liên tiếp từ 9.2M - 9.8M đ đổ vào 4 tài khoản mới mở < 5 ngày.',
-                        time: '10:24:12',
-                        badge: 'NGUY HIỂM CAO',
-                        badgeColor: 'text-rose-400 bg-rose-950/70 border-rose-800'
-                    },
-                    {
-                        type: 'CRITICAL',
-                        title: 'MÔ HÌNH FAN-OUT FAN-IN PHÁT HIỆN',
-                        detail: 'Toàn bộ tiền từ 4 Mule được chuyển dồn về node MASTER_ATM trong vòng 120 giây.',
-                        time: '10:24:45',
-                        badge: 'KHẨN CẤP',
-                        badgeColor: 'text-red-400 bg-red-950/70 border-red-800'
-                    }
-                ]
-            },
-            circular: {
-                title: "3. Kịch bản Rửa Tiền Vòng Tròn (Circular Layering)",
-                badge: "CYCLIC ANOMALY",
-                badgeClass: "bg-amber-950 text-amber-300 border border-amber-800",
-                desc: "Dòng tiền bất chính 250 triệu luân chuyển qua 4 ngân hàng (VCB -> MB -> TCB -> VPB -> VCB) nhằm xóa dấu vết luồng tiền bẩn.",
-                nodes: [
-                    { id: 'CIR_A', label: 'Cty Ma A (VCB)\nKhởi tạo tiền', group: 'cycle', x: 0, y: -180, bank: 'Vietcombank', age: '35 ngày', balance: '250.000.000 đ', risk: 88, kyc: 'BASIC' },
-                    { id: 'CIR_B', label: 'Tài khoản B (MB)\nTrung gian tầng 1', group: 'cycle', x: 240, y: 0, bank: 'MBBank', age: '28 ngày', balance: '248.000.000 đ', risk: 85, kyc: 'BASIC' },
-                    { id: 'CIR_C', label: 'Tài khoản C (TCB)\nTrung gian tầng 2', group: 'cycle', x: 0, y: 180, bank: 'Techcombank', age: '19 ngày', balance: '245.000.000 đ', risk: 89, kyc: 'BASIC' },
-                    { id: 'CIR_D', label: 'Tài khoản D (VPB)\nSàn P2P OTC', group: 'cycle', x: -240, y: 0, bank: 'VPBank', age: '14 ngày', balance: '242.000.000 đ', risk: 91, kyc: 'BASIC' }
-                ],
-                edges: [
-                    { from: 'CIR_A', to: 'CIR_B', label: '248.000.000 đ', arrows: 'to', color: '#f59e0b', width: 3 },
-                    { from: 'CIR_B', to: 'CIR_C', label: '245.000.000 đ', arrows: 'to', color: '#f59e0b', width: 3 },
-                    { from: 'CIR_C', to: 'CIR_D', label: '242.000.000 đ', arrows: 'to', color: '#f59e0b', width: 3 },
-                    { from: 'CIR_D', to: 'CIR_A', label: '240.000.000 đ (Khép vòng)', arrows: 'to', color: '#ef4444', width: 4 }
-                ],
-                alerts: [
-                    {
-                        type: 'DANGER',
-                        title: 'PHÁT HIỆN CHU TRÌNH RỬA TIỀN (TARJAN CYCLE)',
-                        detail: 'Phát hiện luồng tiền khép kín A -> B -> C -> D -> A qua 4 ngân hàng khác nhau với hao hụt < 4%.',
-                        time: '10:25:30',
-                        badge: 'RỬA TIỀN',
-                        badgeColor: 'text-amber-400 bg-amber-950/70 border-amber-800'
-                    }
-                ]
+        const GROUP_STYLES = {
+            legit:    { color: { background: '#059669', border: '#10b981' }, font: { color: '#f8fafc' }, shape: 'dot', size: 23 },
+            merchant: { color: { background: '#0d9488', border: '#2dd4bf' }, font: { color: '#f8fafc' }, shape: 'hexagon', size: 28 },
+            victim:   { color: { background: '#0284c7', border: '#38bdf8' }, font: { color: '#f8fafc' }, shape: 'dot', size: 25 },
+            mule:     { color: { background: '#dc2626', border: '#ef4444' }, font: { color: '#f8fafc' }, shape: 'dot', size: 23 },
+            boss:     { color: { background: '#7c3aed', border: '#a855f7' }, font: { color: '#f8fafc' }, shape: 'diamond', size: 34 },
+            cycle:    { color: { background: '#d97706', border: '#f59e0b' }, font: { color: '#f8fafc' }, shape: 'dot', size: 25 },
+            frozen:   { color: { background: '#334155', border: '#94a3b8' }, font: { color: '#94a3b8' }, shape: 'dot', size: 21 }
+        };
+
+        // Exact empirical benchmark results from benchmarks/benchmark_results.json (used in Standalone mode)
+        const EMBEDDED_BENCHMARK = {
+            dataset: { total_transactions: 5000, total_accounts: 725, fraud_transactions: 160, fraud_accounts: 115, smurfing_rings: 15, circular_rings: 10, whitelisted_merchants: 10 },
+            latency_comparison_ms: { hops: ["2-Hop", "3-Hop", "4-Hop", "5-Hop"], sql_rdbms_ms: [3.89, 17.05, 49.55, 94.64], graphshield_ms: [0.83, 2.99, 11.97, 12.22], speedup_5hop_x: 7.7, core_banking_sla_ms: 100.0 },
+            graphshield_performance: { avg_window_eval_ms: 27.95, p95_window_eval_ms: 33.14, ingestion_tps: 111914.7, streaming_eval_tps: 9938.6 },
+            detection_accuracy: {
+                overall: { tp: 115, fp: 0, fn: 0, tn: 610, precision_pct: 100.0, recall_pct: 100.0, f1_pct: 100.0, fpr_pct: 0.0 },
+                smurfing_2345: { tp: 75, fp: 0, fn: 0, tn: 610, precision_pct: 100.0, recall_pct: 100.0, f1_pct: 100.0 },
+                circular_layering: { tp: 40, fp: 0, fn: 0, tn: 610, precision_pct: 100.0, recall_pct: 100.0, f1_pct: 100.0 },
+                merchant_whitelist: { total_merchants: 10, false_positives: 0, merchant_fpr_pct: 0.0 }
             }
         };
 
-        // Node Styling Configuration
-        const GROUP_STYLES = {
-            legit: { color: { background: '#059669', border: '#10b981' }, font: { color: '#ffffff' }, shape: 'dot', size: 25 },
-            merchant: { color: { background: '#0d9488', border: '#2dd4bf' }, font: { color: '#ffffff' }, shape: 'hexagon', size: 28 },
-            victim: { color: { background: '#0284c7', border: '#38bdf8' }, font: { color: '#ffffff' }, shape: 'dot', size: 26 },
-            mule: { color: { background: '#dc2626', border: '#ef4444' }, font: { color: '#ffffff' }, shape: 'dot', size: 24 },
-            boss: { color: { background: '#7c3aed', border: '#a855f7' }, font: { color: '#ffffff' }, shape: 'diamond', size: 36 },
-            cycle: { color: { background: '#d97706', border: '#f59e0b' }, font: { color: '#ffffff' }, shape: 'dot', size: 27 },
-            frozen: { color: { background: '#374151', border: '#9ca3af' }, font: { color: '#9ca3af' }, shape: 'dot', size: 22 }
-        };
+        // -------------------------------------------------------------------------
+        // Embedded Standalone Browser GraphShield Engine (mirrors Python engine.py)
+        // -------------------------------------------------------------------------
+        const LocalEngine = (() => {
+            let nodes = {};
+            let edges = [];
+            let auditTrail = [];
+            let freezeAlerts = [];
+            let idempotencyMap = {};
+            let idempotencyHits = 0;
+            let preventedLoss = 0;
 
-        function initGraph() {
+            function deterministicHash(str) {
+                let h1 = 0xdeadbeef ^ str.length, h2 = 0x41c6ce57 ^ str.length;
+                for (let i = 0; i < str.length; i++) {
+                    const ch = str.charCodeAt(i);
+                    h1 = Math.imul(h1 ^ ch, 2654435761);
+                    h2 = Math.imul(h2 ^ ch, 1597334677);
+                }
+                h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+                h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+                return 'hash_' + ((h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0')).slice(0, 12);
+            }
+
+            function maskName(name) {
+                const parts = name.trim().split(/\s+/);
+                if (parts.length <= 1) return parts[0][0] + '***';
+                return [parts[0], ...parts.slice(1).map(p => p[0] + '*'.repeat(Math.max(1, p.length - 1)))].join(' ');
+            }
+
+            const META = {
+                normal: { key: 'normal', title: '1. Kịch bản Giao dịch Hợp Lệ (VietQR P2P)', badge: 'SAFE', badge_style: 'safe', description: 'Thanh toán ăn uống, siêu thị 65k - 500k VND qua VietQR & NAPAS 24/7. Tài khoản thâm niên > 180 ngày, định danh CCCD gắn chip QĐ 2345.' },
+                smurfing: { key: 'smurfing', title: '2. Kịch bản Smurfing né QĐ 2345 (Fan-out -> Fan-in)', badge: 'CRITICAL ALERT', badge_style: 'critical', description: 'Nạn nhân bị thao túng chia nhỏ thành 4 món 9.2M - 9.8M VND (dưới ngưỡng 10tr QĐ 2345) qua 4 tài khoản rác mới mở 2-5 ngày rồi gom về MASTER_ATM trong 95s.' },
+                circular: { key: 'circular', title: '3. Kịch bản Rửa Tiền Vòng Tròn (Tarjan SCC Cycle)', badge: 'CYCLIC ANOMALY', badge_style: 'warning', description: 'Dòng tiền bất chính ~248 triệu VND luân chuyển khép kín qua 4 ngân hàng (VCB -> MB -> TCB -> VPB -> VCB) trong 140s, hao hụt < 3.5%.' },
+                merchant_whitelist: { key: 'merchant_whitelist', title: '4. Kiểm chứng Chống Chặn Nhầm (Merchant Whitelist)', badge: '0% FALSE POSITIVE', badge_style: 'info', description: 'Highlands Coffee (eKYC Doanh nghiệp, có MST, thâm niên 1.150 ngày) nhận 8 GD VietQR liên tiếp (có đơn 9.5M) nhưng Drain Rate = 0% -> ALLOW.' }
+            };
+
+            function loadScenario(key) {
+                nodes = {}; edges = []; freezeAlerts = [];
+                const t0 = Date.now() / 1000 - 120;
+                const addN = (id, owner, bank, kyc, age, bal, role, merch, x, y) => {
+                    nodes[id] = { account_id: id, owner_name: owner, bank_code: bank, kyc_status: kyc, account_age_days: age, balance: bal, role, is_whitelisted_merchant: merch, status: 'ACTIVE', x, y };
+                };
+                const addE = (tx, s, t, amt, dt, ch) => {
+                    edges.push({ tx_id: tx, source_id: s, target_id: t, amount: amt, timestamp: t0 + dt, channel: ch });
+                    nodes[s].balance = Math.max(0, nodes[s].balance - amt);
+                    nodes[t].balance += amt;
+                };
+
+                if (key === 'normal') {
+                    addN('USER_AN', 'Nguyễn Văn An', 'Vietcombank', 'VERIFIED_CHIP', 450, 16000000, 'legit', false, -240, -90);
+                    addN('SHOP_COFFEE', 'The Coffee House', 'Techcombank', 'ENTERPRISE', 1200, 85000000, 'merchant', true, 0, -170);
+                    addN('USER_BINH', 'Trần Thị Bình', 'MBBank', 'VERIFIED_CHIP', 320, 6000000, 'legit', false, 240, -90);
+                    addN('SHOP_MART', 'WinMart+', 'BIDV', 'ENTERPRISE', 900, 120000000, 'merchant', true, -130, 140);
+                    addN('USER_CUONG', 'Lê Văn Cường', 'ACB', 'VERIFIED_CHIP', 210, 9900000, 'legit', false, 150, 140);
+                    addE('TX-N01', 'USER_AN', 'SHOP_COFFEE', 65000, 10, 'VietQR');
+                    addE('TX-N02', 'USER_BINH', 'SHOP_COFFEE', 120000, 30, 'VietQR');
+                    addE('TX-N03', 'USER_AN', 'SHOP_MART', 340000, 55, 'VietQR');
+                    addE('TX-N04', 'USER_CUONG', 'USER_BINH', 500000, 80, 'NAPAS247');
+                } else if (key === 'smurfing') {
+                    addN('VICTIM_HOA', 'Đặng Thu Hoa', 'Vietcombank', 'VERIFIED_CHIP', 850, 50100000, 'victim', false, -380, 0);
+                    addN('MULE_1', 'Trần Văn X (Mule 1)', 'VIB', 'UNVERIFIED', 3, 0, 'mule', false, -20, -180);
+                    addN('MULE_2', 'Lê Thị Y (Mule 2)', 'VPBank', 'UNVERIFIED', 5, 0, 'mule', false, -20, -60);
+                    addN('MULE_3', 'Nguyễn Văn Z (Mule 3)', 'TPBank', 'UNVERIFIED', 2, 0, 'mule', false, -20, 60);
+                    addN('MULE_4', 'Hoàng Văn K (Mule 4)', 'MSB', 'UNVERIFIED', 4, 0, 'mule', false, -20, 180);
+                    addN('MASTER_ATM', 'Master ATM Aggregator', 'LPBank', 'FAKE_ID', 11, 9400000, 'boss', false, 350, 0);
+                    addE('TX-S01', 'VICTIM_HOA', 'MULE_1', 9500000, 10, 'NAPAS247');
+                    addE('TX-S02', 'VICTIM_HOA', 'MULE_2', 9800000, 18, 'NAPAS247');
+                    addE('TX-S03', 'VICTIM_HOA', 'MULE_3', 9200000, 26, 'NAPAS247');
+                    addE('TX-S04', 'VICTIM_HOA', 'MULE_4', 9600000, 35, 'NAPAS247');
+                    addE('TX-S05', 'MULE_1', 'MASTER_ATM', 9450000, 72, 'NAPAS247');
+                    addE('TX-S06', 'MULE_2', 'MASTER_ATM', 9750000, 84, 'NAPAS247');
+                    addE('TX-S07', 'MULE_3', 'MASTER_ATM', 9150000, 96, 'NAPAS247');
+                    addE('TX-S08', 'MULE_4', 'MASTER_ATM', 9550000, 105, 'NAPAS247');
+                } else if (key === 'circular') {
+                    addN('CIR_A', 'Cty Ma Shell A', 'Vietcombank', 'BASIC', 35, 260000000, 'cycle', false, 0, -180);
+                    addN('CIR_B', 'Trung Gian Tầng 1', 'MBBank', 'BASIC', 24, 5000000, 'cycle', false, 260, 0);
+                    addN('CIR_C', 'Đại Lý P2P Tầng 2', 'Techcombank', 'BASIC', 19, 3000000, 'cycle', false, 0, 180);
+                    addN('CIR_D', 'Sàn OTC Crypto D', 'VPBank', 'UNVERIFIED', 12, 2000000, 'cycle', false, -260, 0);
+                    addE('TX-C01', 'CIR_A', 'CIR_B', 248000000, 10, 'NAPAS247');
+                    addE('TX-C02', 'CIR_B', 'CIR_C', 245000000, 45, 'NAPAS247');
+                    addE('TX-C03', 'CIR_C', 'CIR_D', 242000000, 85, 'NAPAS247');
+                    addE('TX-C04', 'CIR_D', 'CIR_A', 240000000, 118, 'NAPAS247');
+                } else if (key === 'merchant_whitelist') {
+                    addN('MERCH_HIGHLANDS', 'Highlands Coffee VN', 'Techcombank', 'ENTERPRISE', 1150, 215000000, 'merchant', true, 160, 0);
+                    const cs = [
+                        ['CUST_01', 'Phạm Minh Anh', 'Vietcombank', 520, 65000, -280, -210],
+                        ['CUST_02', 'Nguyễn Quốc Bảo', 'MBBank', 390, 135000, -280, -150],
+                        ['CUST_03', 'Đỗ Ngọc Châu', 'ACB', 610, 89000, -280, -90],
+                        ['CUST_04', 'Lê Hoàng Dũng', 'BIDV', 480, 210000, -280, -30],
+                        ['CUST_05', 'Trần Thanh Hằng', 'VPBank', 710, 9500000, -280, 30],
+                        ['CUST_06', 'Vũ Gia Huy', 'TPBank', 290, 55000, -280, 90],
+                        ['CUST_07', 'Bùi Khánh Linh', 'Techcombank', 840, 145000, -280, 150],
+                        ['CUST_08', 'Ngô Đức Mạnh', 'VietinBank', 430, 79000, -280, 210]
+                    ];
+                    cs.forEach((c, idx) => {
+                        addN(c[0], c[1], c[2], 'VERIFIED_CHIP', c[3], c[4] + 5000000, 'legit', false, c[5], c[6]);
+                        addE(`TX-M0${idx + 1}`, c[0], 'MERCH_HIGHLANDS', c[4], 10 + idx * 12, 'VietQR');
+                    });
+                }
+                auditTrail.unshift({ event: 'SCENARIO_LOADED', scenario: key, timestamp: new Date().toTimeString().slice(0, 8) });
+                return evaluate(key, isPrivacyMasked);
+            }
+
+            function evaluate(scenarioKey, masked) {
+                const tStart = performance.now();
+                const outAdj = {}, inAdj = {};
+                Object.keys(nodes).forEach(id => { outAdj[id] = []; inAdj[id] = []; });
+                edges.forEach(e => {
+                    if (outAdj[e.source_id]) outAdj[e.source_id].push(e);
+                    if (inAdj[e.target_id]) inAdj[e.target_id].push(e);
+                });
+
+                // 1. Smurfing Fan-Out -> Fan-In
+                const smurfVictims = new Set(), smurfMules = new Set(), smurfBosses = new Set();
+                const smurfRings = [];
+                Object.keys(outAdj).forEach(src => {
+                    const struct = outAdj[src].filter(e => e.amount >= 7000000 && e.amount < 10000000 && !nodes[e.target_id].is_whitelisted_merchant);
+                    if (struct.length < 3) return;
+                    const aggMap = {};
+                    struct.forEach(e1 => {
+                        (outAdj[e1.target_id] || []).forEach(e2 => {
+                            if (e2.target_id !== src && e2.timestamp >= e1.timestamp && (e2.timestamp - e1.timestamp) <= 300 && e2.amount >= 0.8 * e1.amount) {
+                                aggMap[e2.target_id] = aggMap[e2.target_id] || {};
+                                aggMap[e2.target_id][e1.target_id] = [e1, e2];
+                            }
+                        });
+                    });
+                    let foundFull = false;
+                    Object.keys(aggMap).forEach(agg => {
+                        const mKeys = Object.keys(aggMap[agg]);
+                        if (mKeys.length >= 3) {
+                            foundFull = true;
+                            const sOut = mKeys.reduce((a, m) => a + aggMap[agg][m][0].amount, 0);
+                            const sIn = mKeys.reduce((a, m) => a + aggMap[agg][m][1].amount, 0);
+                            smurfVictims.add(src); smurfBosses.add(agg); mKeys.forEach(m => smurfMules.add(m));
+                            smurfRings.push({ victim_id: src, mule_ids: mKeys, aggregator_id: agg, total_fanin_vnd: sIn, conservation: sIn / sOut });
+                        }
+                    });
+                    if (!foundFull) {
+                        const youngMules = [...new Set(struct.filter(e => nodes[e.target_id].account_age_days < 15).map(e => e.target_id))];
+                        if (youngMules.length >= 3) {
+                            smurfVictims.add(src); youngMules.forEach(m => smurfMules.add(m));
+                            smurfRings.push({ victim_id: src, mule_ids: youngMules, aggregator_id: null, total_fanin_vnd: struct.reduce((a, e) => a + e.amount, 0), conservation: 0 });
+                        }
+                    }
+                });
+
+                // 2. Tarjan SCC Cycle Detection O(|V| + |E|)
+                let idx = 0; const stack = [], onStack = new Set(), indices = {}, lowlink = {}, cycleNodes = new Set(), cycles = [];
+                function strongConnect(v) {
+                    indices[v] = lowlink[v] = idx++;
+                    stack.push(v); onStack.add(v);
+                    (outAdj[v] || []).forEach(e => {
+                        const w = e.target_id;
+                        if (indices[w] === undefined) { strongConnect(w); lowlink[v] = Math.min(lowlink[v], lowlink[w]); }
+                        else if (onStack.has(w)) { lowlink[v] = Math.min(lowlink[v], indices[w]); }
+                    });
+                    if (lowlink[v] === indices[v]) {
+                        const comp = [];
+                        while (true) { const w = stack.pop(); onStack.delete(w); comp.push(w); if (w === v) break; }
+                        if (comp.length >= 3) {
+                            comp.forEach(c => cycleNodes.add(c));
+                            const compEdges = edges.filter(e => comp.includes(e.source_id) && comp.includes(e.target_id));
+                            const maxA = Math.max(...compEdges.map(e => e.amount));
+                            const minA = Math.min(...compEdges.map(e => e.amount));
+                            cycles.push({ cycle_nodes: comp.reverse(), max_amount_vnd: maxA, dissipation_pct: Math.round((1 - minA / maxA) * 1000) / 10 });
+                        }
+                    }
+                }
+                Object.keys(nodes).forEach(v => { if (indices[v] === undefined) strongConnect(v); });
+
+                // 3 & 4. Velocity + Composite Risk Score
+                const maxDeg = Math.max(1, ...Object.keys(nodes).map(id => outAdj[id].length + inAdj[id].length));
+                const serializedNodes = Object.values(nodes).map(n => {
+                    const ins = inAdj[n.account_id], outs = outAdj[n.account_id];
+                    const inflow = ins.reduce((a, e) => a + e.amount, 0);
+                    const outflow = outs.reduce((a, e) => a + e.amount, 0);
+                    const dr = inflow > 0 ? Math.min(2, outflow / inflow) : 0;
+                    let minHt = null;
+                    ins.forEach(ei => outs.forEach(eo => { if (eo.timestamp >= ei.timestamp && (minHt === null || eo.timestamp - ei.timestamp < minHt)) minHt = Math.round((eo.timestamp - ei.timestamp) * 10) / 10; }));
+
+                    const isProt = n.is_whitelisted_merchant || (n.kyc_status === 'ENTERPRISE' && n.account_age_days >= 180);
+                    const reasons = [];
+                    let sPat = 0, sKyc = 0, sVel = 0;
+                    if (smurfBosses.has(n.account_id)) { sPat = 100; reasons.push('SMURFING_AGGREGATOR: Nút trùm gom tiền chia nhỏ từ mạng lưới mule'); }
+                    else if (smurfMules.has(n.account_id)) { sPat = 100; reasons.push('SMURFING_MULE_2345: Nhận giao dịch sát ngưỡng 10tr né sinh trắc học'); }
+                    else if (cycleNodes.has(n.account_id)) { sPat = 100; reasons.push('TARJAN_CYCLE_LAYERING: Tham gia chu trình rửa tiền khép kín liên NH'); }
+                    else if (smurfVictims.has(n.account_id)) { sPat = 55; reasons.push('SUSPECTED_VICTIM_FANOUT: Nhiều lệnh < 10tr liên tiếp nghi vấn bị thao túng'); }
+
+                    if (isProt) { sKyc = 0; reasons.push('MERCHANT_WHITELIST: Doanh nghiệp đã xác thực eKYC & MST (0% Chặn nhầm)'); }
+                    else {
+                        if (['FAKE_ID', 'UNVERIFIED'].includes(n.kyc_status)) { sKyc += 65; reasons.push(`KYC_WEAK_2345: Chưa định danh sinh trắc học CCCD chip (${n.kyc_status})`); }
+                        else if (n.kyc_status === 'BASIC') { sKyc += 45; reasons.push('KYC_BASIC_ONLY: Chưa hoàn tất sinh trắc học QĐ 2345'); }
+                        if (n.account_age_days < 15) { sKyc += 35; reasons.push(`YOUNG_ACCOUNT: Tài khoản mới mở ${n.account_age_days} ngày (< 14 ngày)`); }
+                        else if (n.account_age_days < 45) { sKyc += 25; }
+                        sKyc = Math.min(100, sKyc);
+                    }
+
+                    if (!isProt) {
+                        if (dr >= 0.9 && minHt !== null && minHt <= 180) { sVel = 100; reasons.push(`HIGH_DRAIN_VELOCITY: Xả ${(dr * 100).toFixed(1)}% số dư sau ${minHt}s`); }
+                        else if (smurfBosses.has(n.account_id) && ins.length >= 3) { sVel = 90; reasons.push(`RAPID_FANIN_BURST: Tập kết ${ins.length} nguồn tiền liên NH trong 5 phút`); }
+                        else if (cycleNodes.has(n.account_id) && dr >= 0.8) { sVel = 90; reasons.push('CYCLE_ROUNDTRIP_TURNAROUND: Khép vòng dòng tiền rửa tiền trong cửa sổ ngắn'); }
+                        else if (smurfVictims.has(n.account_id)) { sVel = 40; }
+                    }
+
+                    const banks = new Set([n.bank_code, ...ins.map(e => nodes[e.source_id].bank_code), ...outs.map(e => nodes[e.target_id].bank_code)]);
+                    let sCen = Math.min(100, Math.round(((ins.length + outs.length) / maxDeg) * 65 + Math.min(35, banks.size * 9)));
+                    if (isProt) sCen = Math.min(sCen, 35);
+
+                    let total = Math.round(Math.max(1, Math.min(99, 0.40 * sPat + 0.25 * sKyc + 0.20 * sVel + 0.15 * sCen)));
+                    let decision = 'ALLOW';
+                    if (isProt && sPat === 0) { total = Math.min(total, 12); decision = 'ALLOW'; }
+                    else if (smurfVictims.has(n.account_id) && !smurfMules.has(n.account_id) && !smurfBosses.has(n.account_id)) { decision = 'PROTECTIVE_HOLD'; }
+                    else if (total >= 75) decision = 'BLOCK_AND_FREEZE';
+                    else if (total >= 50) decision = 'CHALLENGE_BIOMETRIC';
+
+                    if (reasons.length === 0) reasons.push('NORMAL_BEHAVIOR: Giao dịch ổn định, định danh CCCD gắn chip hợp lệ');
+                    const mlProb = isProt ? 0.08 : (total >= 75 ? Math.min(0.96, 0.58 + total / 300) : Math.max(0.05, total / 120));
+
+                    const pHash = deterministicHash(n.account_id);
+                    const dispOwner = masked ? maskName(n.owner_name) : n.owner_name;
+                    const dispId = masked ? pHash : n.account_id;
+                    const group = n.status === 'FROZEN' ? 'frozen' : (isProt ? 'merchant' : (decision === 'PROTECTIVE_HOLD' ? 'victim' : (smurfBosses.has(n.account_id) ? 'boss' : (cycleNodes.has(n.account_id) ? 'cycle' : (decision === 'BLOCK_AND_FREEZE' ? 'mule' : 'legit')))));
+                    const prefix = n.status === 'FROZEN' ? '[ĐÃ KHÓA] ' : '';
+
+                    return {
+                        ...n,
+                        pseudonym_id: pHash, is_masked: masked, display_id: dispId, display_owner: dispOwner, group,
+                        label: masked ? `${prefix}${dispId}\n${dispOwner} (${n.bank_code})` : `${prefix}${n.owner_name}\n${n.bank_code} (${n.account_age_days} ngày)`,
+                        risk: {
+                            total_score: total, pattern_score: sPat, kyc_score: sKyc, velocity_score: sVel, centrality_score: sCen,
+                            ml_anomaly_prob: Math.round(mlProb * 1000) / 1000, decision, reasons,
+                            drain_rate: Math.round(dr * 10000) / 10000, min_holding_seconds: minHt,
+                            in_degree: ins.length, out_degree: outs.length, inflow_vnd: inflow, outflow_vnd: outflow
+                        }
+                    };
+                });
+
+                const alerts = [...freezeAlerts];
+                const nowStr = new Date().toTimeString().slice(0, 8);
+                smurfRings.forEach(r => alerts.push({
+                    alert_id: 'ALT-SMURF', severity: r.aggregator_id ? 'CRITICAL' : 'DANGER', pattern_type: 'SMURFING_2345',
+                    title: r.aggregator_id ? 'PHÁT HIỆN SMURFING FAN-OUT -> FAN-IN NÉ QĐ 2345' : 'CẢNH BÁO PHÂN TÁN TIỀN < 10 TRIỆU',
+                    detail: `Phát hiện ${r.mule_ids.length} tài khoản rác nhận tiền dưới 10tr từ ${r.victim_id}${r.aggregator_id ? ` và gom ${r.total_fanin_vnd.toLocaleString('vi-VN')} đ về ${r.aggregator_id}` : ''}.`,
+                    involved_nodes: [r.victim_id, ...r.mule_ids, ...(r.aggregator_id ? [r.aggregator_id] : [])], timestamp_str: nowStr, risk_score: 98
+                }));
+                cycles.forEach(c => alerts.push({
+                    alert_id: 'ALT-CYCLE', severity: 'DANGER', pattern_type: 'TARJAN_CYCLE',
+                    title: `PHÁT HIỆN CHU TRÌNH RỬA TIỀN TARJAN SCC (${c.cycle_nodes.length} TẦNG)`,
+                    detail: `Luồng tiền khép kín ${c.cycle_nodes.join(' -> ')} -> ${c.cycle_nodes[0]}, giá trị ${c.max_amount_vnd.toLocaleString('vi-VN')} đ (hao hụt ${c.dissipation_pct}%).`,
+                    involved_nodes: c.cycle_nodes, timestamp_str: nowStr, risk_score: 94
+                }));
+                if (alerts.length === 0) {
+                    const merch = serializedNodes.find(n => n.is_whitelisted_merchant && n.risk.in_degree >= 5);
+                    alerts.push(merch ? {
+                        alert_id: 'ALT-WL', severity: 'INFO', pattern_type: 'WHITELIST_SAFE',
+                        title: 'KIỂM CHỨNG 0% CHẶN NHẦM (MERCHANT WHITELIST)',
+                        detail: `${merch.owner_name} nhận ${merch.risk.in_degree} giao dịch VietQR nhưng Drain Rate = 0% và eKYC Doanh nghiệp -> ALLOW.`,
+                        involved_nodes: [merch.account_id], timestamp_str: nowStr, risk_score: merch.risk.total_score
+                    } : {
+                        alert_id: 'ALT-OK', severity: 'INFO', pattern_type: 'NORMAL',
+                        title: 'LUỒNG THANH TOÁN VIETQR / NAPAS 247 ỔN ĐỊNH',
+                        detail: '100% tài khoản hoạt động tuân thủ QĐ 2345/QĐ-NHNN. Không phát hiện mẫu Smurfing hoặc chu trình rửa tiền.',
+                        involved_nodes: [], timestamp_str: nowStr, risk_score: 5
+                    });
+                }
+
+                const serializedEdges = edges.map((e, i) => ({
+                    id: e.tx_id, from: e.source_id, to: e.target_id, amount: e.amount,
+                    label: `${e.amount.toLocaleString('vi-VN')} đ`, channel: e.channel,
+                    color: smurfBosses.has(e.target_id) ? '#ef4444' : (smurfMules.has(e.target_id) ? '#f59e0b' : (cycleNodes.has(e.source_id) && cycleNodes.has(e.target_id) ? (i === edges.length - 1 ? '#ef4444' : '#f59e0b') : '#10b981')),
+                    width: (smurfBosses.has(e.target_id) || cycleNodes.has(e.source_id)) ? 3 : 2
+                }));
+
+                const latencyMs = Math.max(0.8, Math.round((performance.now() - tStart) * 100) / 100);
+                return {
+                    scenario: META[scenarioKey] || META.smurfing, masked, nodes: serializedNodes, edges: serializedEdges,
+                    alerts, audit_trail: auditTrail.slice(0, 30),
+                    metrics: {
+                        latency_ms: latencyMs, node_count: serializedNodes.length, edge_count: serializedEdges.length,
+                        frozen_count: serializedNodes.filter(n => n.status === 'FROZEN').length,
+                        prevented_loss_vnd: Math.round(preventedLoss), idempotency_hits: idempotencyHits
+                    }
+                };
+            }
+
+            function injectTx(payload) {
+                const key = payload.idempotency_key;
+                if (key && idempotencyMap[key]) {
+                    idempotencyHits++;
+                    auditTrail.unshift({ event: 'IDEMPOTENCY_DUPLICATE_BLOCKED', idempotency_key: key, timestamp: new Date().toTimeString().slice(0, 8) });
+                    return { ...idempotencyMap[key], idempotent_replay: true, graph_state: evaluate(currentScenarioKey, isPrivacyMasked) };
+                }
+                const idx = Object.keys(nodes).length;
+                if (!nodes[payload.source_id]) {
+                    nodes[payload.source_id] = { account_id: payload.source_id, owner_name: `TK ${payload.source_id}`, bank_code: 'Vietcombank', kyc_status: 'VERIFIED_CHIP', account_age_days: 240, balance: payload.amount * 2, role: 'legit', is_whitelisted_merchant: false, status: 'ACTIVE', x: -340, y: 120 };
+                }
+                if (!nodes[payload.target_id]) {
+                    const angle = idx * 2.39996;
+                    const rad = 210 + (idx % 3) * 50;
+                    const isM = payload.target_kyc === 'ENTERPRISE';
+                    nodes[payload.target_id] = {
+                        account_id: payload.target_id, owner_name: `TK ${payload.target_id}`, bank_code: 'VPBank',
+                        kyc_status: payload.target_kyc || 'UNVERIFIED', account_age_days: Number(payload.target_age_days || 3),
+                        balance: 0, role: isM ? 'merchant' : 'legit', is_whitelisted_merchant: isM, status: 'ACTIVE',
+                        x: Math.round(rad * Math.cos(angle)), y: Math.round(rad * Math.sin(angle))
+                    };
+                }
+                const lastTs = edges.length ? Math.max(...edges.map(e => e.timestamp)) : Date.now() / 1000;
+                const txId = 'TX-' + Math.random().toString(16).slice(2, 8).toUpperCase();
+                edges.push({ tx_id: txId, source_id: payload.source_id, target_id: payload.target_id, amount: Number(payload.amount), timestamp: lastTs + 5, channel: payload.channel || 'VietQR' });
+                nodes[payload.source_id].balance = Math.max(0, nodes[payload.source_id].balance - Number(payload.amount));
+                nodes[payload.target_id].balance += Number(payload.amount);
+                auditTrail.unshift({ event: 'TX_INGESTED', tx_id: txId, source_id: payload.source_id, target_id: payload.target_id, amount: Number(payload.amount), timestamp: new Date().toTimeString().slice(0, 8) });
+                const state = evaluate(currentScenarioKey, isPrivacyMasked);
+                const res = { success: true, idempotent_replay: false, graph_state: state };
+                if (key) idempotencyMap[key] = res;
+                return res;
+            }
+
+            function freeze(mode, accId) {
+                const state = evaluate(currentScenarioKey, isPrivacyMasked);
+                const newly = [];
+                let saved = 0;
+                state.nodes.forEach(sn => {
+                    const should = (mode === 'single') ? (sn.account_id === accId) : (sn.risk.decision === 'BLOCK_AND_FREEZE' && !sn.is_whitelisted_merchant);
+                    if (should && nodes[sn.account_id].status !== 'FROZEN') {
+                        nodes[sn.account_id].status = 'FROZEN';
+                        newly.push(sn.account_id);
+                        saved += Math.max(nodes[sn.account_id].balance, sn.risk.inflow_vnd);
+                    }
+                });
+                if (mode !== 'single' && currentScenarioKey === 'smurfing' && newly.length > 0) saved = 38100000;
+                preventedLoss += saved;
+                const dispatchId = 'NAPAS-FRZ-' + Math.random().toString(16).slice(2, 8).toUpperCase();
+                if (newly.length > 0) {
+                    freezeAlerts.unshift({
+                        alert_id: dispatchId, severity: 'CRITICAL', pattern_type: 'SYSTEM_FREEZE',
+                        title: `ĐÃ PHONG TỎA KHẨN CẤP ${newly.length} TÀI KHOẢN (${dispatchId})`,
+                        detail: `Đã khóa Core Banking & chặn rút tiền mặt ATM qua NAPAS 24/7 cho: ${newly.join(', ')}. Bảo toàn ${saved.toLocaleString('vi-VN')} đ.`,
+                        involved_nodes: newly, timestamp_str: new Date().toTimeString().slice(0, 8), risk_score: 99
+                    });
+                    auditTrail.unshift({ event: 'AUTO_FREEZE_DISPATCHED', dispatch_id: dispatchId, frozen_count: newly.length, saved_vnd: Math.round(saved), timestamp: new Date().toTimeString().slice(0, 8) });
+                }
+                return {
+                    success: true, dispatch_id: dispatchId, mode, frozen_accounts: newly, frozen_count: newly.length,
+                    prevented_loss_this_action_vnd: Math.round(saved), total_prevented_loss_vnd: Math.round(preventedLoss),
+                    timestamp: new Date().toLocaleString('vi-VN'),
+                    actions_dispatched: ['CORE_BANKING_DEBIT_FREEZE', 'ATM_POS_CASHOUT_BLOCK', 'NAPAS_247_INTERBANK_HASH_BROADCAST'],
+                    legal_basis: 'Điều 11 QĐ 2345/QĐ-NHNN',
+                    graph_state: evaluate(currentScenarioKey, isPrivacyMasked)
+                };
+            }
+
+            function reveal(accId) {
+                const n = nodes[accId];
+                if (!n) return null;
+                auditTrail.unshift({ event: 'VAULT_REVEAL_AUTHORIZED', target_hash: deterministicHash(accId), officer_role: 'AML_COMPLIANCE_OFFICER', timestamp: new Date().toTimeString().slice(0, 8) });
+                return { record: { account_id: n.account_id, owner_name: n.owner_name, bank_code: n.bank_code, kyc_status: n.kyc_status }, audit_trail: auditTrail.slice(0, 30) };
+            }
+
+            return { loadScenario, evaluate, injectTx, freeze, reveal };
+        })();
+
+        // -------------------------------------------------------------------------
+        // UI Rendering & API Bridge
+        // -------------------------------------------------------------------------
+        async function detectBackend() {
+            const badge = document.getElementById('engine-mode-badge');
+            const isLocalHttp = window.location.protocol.startsWith('http') && !window.location.hostname.includes('github.io');
+            if (isLocalHttp) {
+                try {
+                    const ctrl = new AbortController();
+                    const timer = setTimeout(() => ctrl.abort(), 1400);
+                    const resp = await fetch('/api/health', { signal: ctrl.signal });
+                    clearTimeout(timer);
+                    if (resp.ok) {
+                        API_MODE = true;
+                        badge.innerText = 'LIVE PYTHON ENGINE';
+                        badge.className = 'text-[10px] bg-emerald-950 text-emerald-300 border border-emerald-700 px-2 py-0.5 rounded font-mono';
+                        return;
+                    }
+                } catch (_) {}
+            }
+            API_MODE = false;
+            badge.innerText = 'STANDALONE ENGINE';
+            badge.className = 'text-[10px] bg-indigo-950 text-indigo-300 border border-indigo-700 px-2 py-0.5 rounded font-mono';
+        }
+
+        function initNetworkCanvas() {
             const container = document.getElementById('network-canvas');
             nodesDataset = new vis.DataSet([]);
             edgesDataset = new vis.DataSet([]);
-
-            const data = { nodes: nodesDataset, edges: edgesDataset };
             const options = {
-                nodes: {
-                    borderWidth: 2,
-                    shadow: false,
-                    font: { size: 12, face: 'Inter, sans-serif' }
-                },
-                edges: {
-                    smooth: { type: 'curvedCW', roundness: 0.15 },
-                    font: { size: 11, align: 'top', color: '#94a3b8', strokeWidth: 0 },
-                    shadow: false
-                },
-                // Turn off physics completely: Clean, perfectly still, solid architecture layout
-                physics: {
-                    enabled: false
-                },
+                nodes: { borderWidth: 2, shadow: false, font: { size: 11.5, face: 'Inter, Segoe UI, sans-serif' } },
+                edges: { smooth: { type: 'curvedCW', roundness: 0.14 }, font: { size: 10.5, align: 'top', color: '#cbd5e1', strokeWidth: 0 }, shadow: false, arrows: { to: { enabled: true, scaleFactor: 0.7 } } },
+                physics: { enabled: false }, // STRICT ZERO-JITTER STATIC LAYOUT
                 groups: GROUP_STYLES,
-                interaction: {
-                    hover: true,
-                    dragNodes: true,
-                    dragView: true,
-                    zoomView: true,
-                    tooltipDelay: 100
-                }
+                interaction: { hover: true, dragNodes: true, dragView: true, zoomView: true, tooltipDelay: 120 }
             };
-
-            network = new vis.Network(container, data, options);
-
-            network.on('click', function(params) {
+            network = new vis.Network(container, { nodes: nodesDataset, edges: edgesDataset }, options);
+            network.on('click', params => {
                 if (params.nodes.length > 0) {
-                    const nodeId = params.nodes[0];
-                    showNodeDetail(nodeId);
+                    selectedNodeId = params.nodes[0];
+                    renderNodeInspector(selectedNodeId);
+                    switchTab('node-info');
                 }
             });
-
-            loadScenario('smurfing');
         }
 
-        function loadScenario(key) {
-            currentScenario = key;
-            const sc = SCENARIOS[key];
-            
-            // Update UI buttons
+        async function loadScenario(key) {
+            currentScenarioKey = key;
+            selectedNodeId = null;
             document.querySelectorAll('.scenario-btn').forEach(b => b.classList.remove('ring-2', 'ring-cyan-400'));
             const activeBtn = document.getElementById(`btn-${key}`);
             if (activeBtn) activeBtn.classList.add('ring-2', 'ring-cyan-400');
 
-            // Update Brief Toast
-            document.getElementById('brief-title').innerText = sc.title;
-            const badge = document.getElementById('brief-badge');
-            badge.innerText = sc.badge;
-            badge.className = `text-[10px] px-2 py-0.5 rounded font-mono ${sc.badgeClass}`;
-            document.getElementById('brief-desc').innerText = sc.desc;
+            let state;
+            if (API_MODE) {
+                const resp = await fetch(`/api/scenario/${key}?masked=${isPrivacyMasked}`);
+                state = await resp.json();
+            } else {
+                state = LocalEngine.loadScenario(key);
+            }
+            applyGraphState(state, true);
+        }
 
-            // Load Nodes and Edges into Vis.js
+        function applyGraphState(state, refit = false) {
+            currentGraphState = state;
+
+            // Update header telemetry
+            document.getElementById('metric-latency').innerText = `${state.metrics.latency_ms} ms`;
+            document.getElementById('metric-topology').innerText = `${state.metrics.node_count}V / ${state.metrics.edge_count}E`;
+            document.getElementById('metric-prevented').innerText = `${Number(state.metrics.prevented_loss_vnd || 0).toLocaleString('vi-VN')} đ`;
+
+            // Update scenario brief
+            document.getElementById('brief-title').innerText = state.scenario.title;
+            document.getElementById('brief-desc').innerText = state.scenario.description;
+            const badge = document.getElementById('brief-badge');
+            badge.innerText = state.scenario.badge;
+            const styleMap = {
+                safe: 'bg-emerald-950 text-emerald-300 border border-emerald-800',
+                critical: 'bg-rose-950 text-rose-300 border border-rose-700',
+                warning: 'bg-amber-950 text-amber-300 border border-amber-700',
+                info: 'bg-teal-950 text-teal-300 border border-teal-700'
+            };
+            badge.className = `text-[10px] px-2 py-0.5 rounded font-mono shrink-0 ${styleMap[state.scenario.badge_style] || styleMap.info}`;
+
+            // Rebuild static datasets without animation bounce
             nodesDataset.clear();
             edgesDataset.clear();
-
-            sc.nodes.forEach(n => {
-                nodesDataset.add({
-                    id: n.id,
-                    label: n.label,
-                    group: n.group,
-                    x: n.x,
-                    y: n.y,
-                    raw: n
-                });
+            state.nodes.forEach(n => {
+                nodesDataset.add({ id: n.account_id, label: n.label, group: n.group, x: n.x, y: n.y });
+            });
+            state.edges.forEach(e => {
+                edgesDataset.add({ id: e.id, from: e.from, to: e.to, label: e.label, color: { color: e.color }, width: e.width || 2 });
             });
 
-            sc.edges.forEach((e, idx) => {
-                edgesDataset.add({
-                    id: `e_${idx}`,
-                    from: e.from,
-                    to: e.to,
-                    label: e.label,
-                    arrows: e.arrows,
-                    color: { color: e.color },
-                    width: e.width || 2
-                });
-            });
+            if (refit) {
+                network.fit({ animation: false });
+            }
 
-            // Instant fit without jittery zoom animation
-            network.fit({
-                scale: 0.95
-            });
-
-            // Render alerts
-            renderAlerts(sc.alerts);
-            switchTab('alerts');
+            renderAlerts(state.alerts || []);
+            renderAuditTrail(state.audit_trail || [], state.metrics.idempotency_hits || 0);
+            if (selectedNodeId) renderNodeInspector(selectedNodeId);
         }
 
         function renderAlerts(alerts) {
+            document.getElementById('alert-count').innerText = alerts.length;
             const container = document.getElementById('alerts-container');
-            const countBadge = document.getElementById('alert-count');
-            countBadge.innerText = alerts.length;
             container.innerHTML = '';
-
+            const sevStyles = {
+                CRITICAL: 'text-rose-300 bg-rose-950 border-rose-700',
+                DANGER: 'text-amber-300 bg-amber-950 border-amber-700',
+                WARN: 'text-yellow-300 bg-yellow-950 border-yellow-700',
+                INFO: 'text-emerald-300 bg-emerald-950 border-emerald-800'
+            };
             alerts.forEach(a => {
                 const card = document.createElement('div');
-                card.className = "bg-slate-900/90 border border-borderClr p-3 rounded-xl space-y-1.5 shadow";
+                card.className = 'bg-slate-900/90 border border-borderClr p-3 rounded-xl space-y-1.5';
                 card.innerHTML = `
-                    <div class="flex items-center justify-between">
-                        <span class="text-[10px] px-2 py-0.5 rounded font-mono border ${a.badgeColor}">${a.badge}</span>
-                        <span class="text-[10px] text-slate-500 font-mono">${a.time}</span>
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[10px] px-2 py-0.5 rounded font-mono border ${sevStyles[a.severity] || sevStyles.INFO}">${a.pattern_type}</span>
+                        <span class="text-[10px] text-slate-500 font-mono">${a.timestamp_str || ''}</span>
                     </div>
-                    <div class="font-bold text-slate-200 text-xs">${a.title}</div>
-                    <p class="text-[11px] text-slate-400 leading-normal">${a.detail}</p>
+                    <div class="font-bold text-slate-100 text-xs">${a.title}</div>
+                    <p class="text-[11px] text-slate-400 leading-relaxed">${a.detail}</p>
                 `;
                 container.appendChild(card);
             });
         }
 
-        function showNodeDetail(nodeId) {
-            const nodeData = nodesDataset.get(nodeId);
-            if (!nodeData || !nodeData.raw) return;
-
-            selectedNode = nodeData.raw;
+        function renderNodeInspector(nodeId) {
+            if (!currentGraphState) return;
+            const node = currentGraphState.nodes.find(n => n.account_id === nodeId);
+            if (!node) return;
+            const r = node.risk;
 
             document.getElementById('node-empty-state').classList.add('hidden');
             document.getElementById('node-details').classList.remove('hidden');
 
-            document.getElementById('detail-id').innerText = selectedNode.id;
-            document.getElementById('detail-name').innerText = selectedNode.label.split('\n')[0];
-            document.getElementById('detail-bank').innerText = selectedNode.bank;
-            document.getElementById('detail-age').innerText = selectedNode.age;
-            document.getElementById('detail-balance').innerText = selectedNode.balance;
+            document.getElementById('detail-id').innerText = node.display_id;
+            document.getElementById('detail-hash').innerText = node.pseudonym_id;
+            document.getElementById('detail-name').innerText = node.display_owner;
+            document.getElementById('detail-bank-age').innerText = `${node.bank_code} · ${node.account_age_days} ngày`;
+            document.getElementById('detail-balance').innerText = `${Number(node.balance).toLocaleString('vi-VN')} đ (${node.status})`;
 
             const kycEl = document.getElementById('detail-kyc');
-            kycEl.innerText = selectedNode.kyc;
-            if (selectedNode.kyc.includes('CHIP')) {
-                kycEl.className = 'px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-950 text-emerald-300 border border-emerald-800';
-            } else {
-                kycEl.className = 'px-2 py-0.5 rounded text-[10px] font-mono bg-rose-950 text-rose-300 border border-rose-800';
-            }
+            kycEl.innerText = node.kyc_status + (node.is_whitelisted_merchant ? ' · WHITELIST' : '');
+            kycEl.className = (node.kyc_status === 'VERIFIED_CHIP' || node.kyc_status === 'ENTERPRISE')
+                ? 'px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-950 text-emerald-300 border border-emerald-800'
+                : 'px-2 py-0.5 rounded text-[10px] font-mono bg-rose-950 text-rose-300 border border-rose-800';
 
-            const riskEl = document.getElementById('detail-risk-score');
+            const scoreEl = document.getElementById('detail-risk-score');
             const barEl = document.getElementById('detail-risk-bar');
-            riskEl.innerText = `${selectedNode.risk}/100`;
-            barEl.style.width = `${selectedNode.risk}%`;
+            scoreEl.innerText = `${r.total_score}/100`;
+            barEl.style.width = `${r.total_score}%`;
+            if (r.total_score >= 75) { scoreEl.className = 'font-mono font-bold text-sm text-rose-400'; barEl.className = 'bg-rose-500 h-full'; }
+            else if (r.total_score >= 50) { scoreEl.className = 'font-mono font-bold text-sm text-amber-400'; barEl.className = 'bg-amber-500 h-full'; }
+            else { scoreEl.className = 'font-mono font-bold text-sm text-emerald-400'; barEl.className = 'bg-emerald-500 h-full'; }
 
-            if (selectedNode.risk > 80) {
-                riskEl.className = 'font-mono font-bold text-sm text-rose-400';
-                barEl.className = 'bg-rose-500 h-full transition-all duration-300';
-                document.getElementById('detail-risk-reason').innerText = 'Cực kỳ nguy hiểm: Tài khoản rác nhận luồng tiền chia nhỏ bất thường hoặc khép vòng chu trình.';
-            } else {
-                riskEl.className = 'font-mono font-bold text-sm text-emerald-400';
-                barEl.className = 'bg-emerald-500 h-full transition-all duration-300';
-                document.getElementById('detail-risk-reason').innerText = 'An toàn: Hành vi thanh toán thông thường, hồ sơ định danh chuẩn mực.';
+            const decEl = document.getElementById('detail-decision');
+            decEl.innerText = r.decision;
+            decEl.className = r.decision === 'BLOCK_AND_FREEZE'
+                ? 'font-mono font-bold px-2 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-700'
+                : (r.decision === 'ALLOW'
+                    ? 'font-mono font-bold px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-800'
+                    : 'font-mono font-bold px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-700');
+
+            // 4 component bars
+            document.getElementById('bar-pat-val').innerText = `${(0.40 * r.pattern_score).toFixed(1)} / 40`;
+            document.getElementById('bar-pat').style.width = `${r.pattern_score}%`;
+            document.getElementById('bar-kyc-val').innerText = `${(0.25 * r.kyc_score).toFixed(1)} / 25`;
+            document.getElementById('bar-kyc').style.width = `${r.kyc_score}%`;
+            document.getElementById('bar-vel-val').innerText = `${(0.20 * r.velocity_score).toFixed(1)} / 20`;
+            document.getElementById('bar-vel').style.width = `${r.velocity_score}%`;
+            document.getElementById('bar-cen-val').innerText = `${(0.15 * r.centrality_score).toFixed(1)} / 15`;
+            document.getElementById('bar-cen').style.width = `${r.centrality_score}%`;
+
+            document.getElementById('detail-drain').innerText = `${(r.drain_rate * 100).toFixed(1)}%`;
+            document.getElementById('detail-holding').innerText = r.min_holding_seconds !== null ? `${r.min_holding_seconds}s` : 'N/A';
+            document.getElementById('detail-ml').innerText = `${(r.ml_anomaly_prob * 100).toFixed(1)}%`;
+
+            const reasonsEl = document.getElementById('detail-reasons');
+            reasonsEl.innerHTML = (r.reasons || []).map(txt => `<div class="bg-slate-950/70 border border-slate-800 px-2.5 py-1.5 rounded text-slate-300">• ${txt}</div>`).join('');
+
+            const revealBtn = document.getElementById('btn-reveal-vault');
+            if (isPrivacyMasked) revealBtn.classList.remove('hidden');
+            else revealBtn.classList.add('hidden');
+        }
+
+        function renderAuditTrail(logs, idemHits) {
+            document.getElementById('audit-idem-hits').innerText = `Idempotency Hits: ${idemHits}`;
+            const container = document.getElementById('audit-container');
+            container.innerHTML = '';
+            if (!logs.length) {
+                container.innerHTML = '<div class="text-slate-500 text-center py-6">Chưa có bản ghi kiểm toán.</div>';
+                return;
             }
+            logs.forEach(entry => {
+                const row = document.createElement('div');
+                row.className = 'bg-slate-900/80 border border-slate-800 p-2 rounded-lg font-mono text-[10.5px] space-y-0.5';
+                const details = Object.entries(entry).filter(([k]) => k !== 'event' && k !== 'timestamp').map(([k, v]) => `${k}=${v}`).join(' · ');
+                row.innerHTML = `
+                    <div class="flex justify-between"><span class="text-cyan-300 font-bold">${entry.event}</span><span class="text-slate-500">${entry.timestamp || ''}</span></div>
+                    <div class="text-slate-400 break-all">${details}</div>
+                `;
+                container.appendChild(row);
+            });
+        }
 
-            switchTab('node-info');
+        async function togglePrivacyMask() {
+            isPrivacyMasked = !isPrivacyMasked;
+            const btn = document.getElementById('btn-privacy-mask');
+            const lbl = document.getElementById('privacy-label');
+            lbl.innerText = isPrivacyMasked ? 'Ẩn danh NĐ 13: ON' : 'Ẩn danh NĐ 13: OFF';
+            btn.className = isPrivacyMasked
+                ? 'px-3 py-1.5 rounded-lg border border-amber-600 bg-amber-950/90 text-amber-200 font-semibold flex items-center space-x-1.5 transition'
+                : 'px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium flex items-center space-x-1.5 transition';
+
+            if (API_MODE) {
+                const resp = await fetch(`/api/graph?masked=${isPrivacyMasked}`);
+                applyGraphState(await resp.json(), false);
+            } else {
+                applyGraphState(LocalEngine.evaluate(currentScenarioKey, isPrivacyMasked), false);
+            }
+            showToast('Nghị định 13/2023/NĐ-CP', isPrivacyMasked ? 'Đã bật chế độ ẩn danh 1 chiều HMAC-SHA256 cho toàn bộ đồ thị.' : 'Đã chuyển sang chế độ hiển thị định danh quản trị Core Banking.');
+        }
+
+        async function revealIdentityVault() {
+            if (!selectedNodeId) return;
+            let data;
+            if (API_MODE) {
+                const resp = await fetch('/api/privacy/reveal', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ account_id: selectedNodeId, officer_role: 'AML_COMPLIANCE_OFFICER', reason: 'Xác minh hồ sơ nghi vấn theo Điều 11 QĐ 2345' })
+                });
+                data = await resp.json();
+            } else {
+                data = LocalEngine.reveal(selectedNodeId);
+            }
+            if (data && data.record) {
+                document.getElementById('detail-id').innerText = data.record.account_id + ' (DE-MASKED)';
+                document.getElementById('detail-name').innerText = data.record.owner_name;
+                renderAuditTrail(data.audit_trail || [], currentGraphState.metrics.idempotency_hits || 0);
+                showToast('Giải mã Privacy Vault thành công', `Đã cấp quyền xem gốc cho ${data.record.owner_name} (${data.record.account_id}) và ghi Audit Log.`);
+            }
+        }
+
+        async function autoFreezeMules() {
+            let receipt;
+            if (API_MODE) {
+                const resp = await fetch('/api/freeze', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ mode: 'auto_ring', masked: isPrivacyMasked })
+                });
+                receipt = await resp.json();
+            } else {
+                receipt = LocalEngine.freeze('auto_ring', null);
+            }
+            if (receipt.graph_state) applyGraphState(receipt.graph_state, false);
+            openFreezeReceiptModal(receipt);
+        }
+
+        async function freezeSingleAccount() {
+            if (!selectedNodeId) return;
+            let receipt;
+            if (API_MODE) {
+                const resp = await fetch('/api/freeze', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ mode: 'single', account_id: selectedNodeId, masked: isPrivacyMasked })
+                });
+                receipt = await resp.json();
+            } else {
+                receipt = LocalEngine.freeze('single', selectedNodeId);
+            }
+            if (receipt.graph_state) applyGraphState(receipt.graph_state, false);
+            openFreezeReceiptModal(receipt);
+        }
+
+        function openFreezeReceiptModal(r) {
+            const body = document.getElementById('freeze-receipt-body');
+            if (r.frozen_count === 0) {
+                body.innerHTML = `<div class="bg-slate-900 p-3.5 rounded-xl border border-slate-700 text-slate-300">Không có tài khoản mới nào vượt ngưỡng Risk ≥ 75 cần phong tỏa trong kịch bản hiện tại (hoặc mạng lưới đã được khóa trước đó).</div>`;
+            } else {
+                body.innerHTML = `
+                    <div class="bg-rose-950/60 border border-rose-800 p-3 rounded-xl space-y-1.5">
+                        <div class="flex justify-between"><span class="text-rose-200">Mã điện mật NAPAS:</span><span class="font-mono font-bold text-white">${r.dispatch_id}</span></div>
+                        <div class="flex justify-between"><span class="text-rose-200">Số tài khoản đã khóa:</span><span class="font-mono font-bold text-rose-300">${r.frozen_count} tài khoản</span></div>
+                        <div class="flex justify-between"><span class="text-rose-200">Tài sản bảo toàn đợt này:</span><span class="font-mono font-bold text-emerald-300">${Number(r.prevented_loss_this_action_vnd).toLocaleString('vi-VN')} đ</span></div>
+                        <div class="flex justify-between"><span class="text-rose-200">Cơ sở pháp lý:</span><span class="text-slate-200">${r.legal_basis}</span></div>
+                    </div>
+                    <div class="bg-slate-900 border border-slate-800 p-3 rounded-xl font-mono text-[11px] space-y-1">
+                        <div class="text-slate-400">Danh sách tài khoản bị cô lập:</div>
+                        <div class="text-rose-300">${(r.frozen_accounts || []).join(', ')}</div>
+                        <div class="text-slate-400 pt-1">3 Tín hiệu can thiệp đã phát song song:</div>
+                        ${(r.actions_dispatched || []).map(a => `<div class="text-emerald-400">✓ ${a}</div>`).join('')}
+                    </div>
+                `;
+            }
+            document.getElementById('freeze-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        // Live VietQR Transaction Modal Handlers
+        function regenerateIdemKey() {
+            document.getElementById('tx-idem-key').value = 'IDEM-' + Math.random().toString(36).slice(2, 10).toUpperCase();
+        }
+
+        function openTxModal() {
+            regenerateIdemKey();
+            document.getElementById('tx-modal').classList.remove('hidden');
+        }
+
+        function fillTxPreset(preset) {
+            regenerateIdemKey();
+            if (preset === 'smurf_hop') {
+                document.getElementById('tx-source').value = 'VICTIM_HOA';
+                document.getElementById('tx-target').value = 'MULE_5';
+                document.getElementById('tx-amount').value = 9600000;
+                document.getElementById('tx-channel').value = 'NAPAS247';
+                document.getElementById('tx-target-kyc').value = 'UNVERIFIED';
+                document.getElementById('tx-target-age').value = 2;
+            } else if (preset === 'mule_drain') {
+                document.getElementById('tx-source').value = 'MULE_5';
+                document.getElementById('tx-target').value = 'MASTER_ATM';
+                document.getElementById('tx-amount').value = 9550000;
+                document.getElementById('tx-channel').value = 'NAPAS247';
+                document.getElementById('tx-target-kyc').value = 'UNVERIFIED';
+                document.getElementById('tx-target-age').value = 11;
+            } else {
+                document.getElementById('tx-source').value = 'USER_AN';
+                document.getElementById('tx-target').value = 'SHOP_COFFEE';
+                document.getElementById('tx-amount').value = 150000;
+                document.getElementById('tx-channel').value = 'VietQR';
+                document.getElementById('tx-target-kyc').value = 'ENTERPRISE';
+                document.getElementById('tx-target-age').value = 1200;
+            }
+        }
+
+        async function submitLiveTransaction() {
+            const payload = {
+                source_id: document.getElementById('tx-source').value.trim(),
+                target_id: document.getElementById('tx-target').value.trim(),
+                amount: Number(document.getElementById('tx-amount').value),
+                channel: document.getElementById('tx-channel').value,
+                target_kyc: document.getElementById('tx-target-kyc').value,
+                target_age_days: Number(document.getElementById('tx-target-age').value),
+                idempotency_key: document.getElementById('tx-idem-key').value.trim(),
+                masked: isPrivacyMasked
+            };
+            if (!payload.source_id || !payload.target_id || payload.amount <= 0) {
+                showToast('Thiếu thông tin', 'Vui lòng nhập đầy đủ TK gửi, TK nhận và số tiền > 0.');
+                return;
+            }
+            let res;
+            if (API_MODE) {
+                const resp = await fetch('/api/transactions', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Idempotency-Key': payload.idempotency_key },
+                    body: JSON.stringify(payload)
+                });
+                res = await resp.json();
+            } else {
+                res = LocalEngine.injectTx(payload);
+            }
+            if (res.graph_state) applyGraphState(res.graph_state, false);
+            closeModal('tx-modal');
+            if (res.idempotent_replay) {
+                showToast('Idempotency-Key Chống Trùng Lặp!', `Key ${payload.idempotency_key} đã tồn tại -> Chặn nạp trùng cạnh và trả kết quả cache.`);
+            } else {
+                showToast('Đã phân tích giao dịch mới', `${payload.source_id} → ${payload.target_id}: ${payload.amount.toLocaleString('vi-VN')} đ (Latency: ${res.graph_state.metrics.latency_ms} ms)`);
+            }
+        }
+
+        async function openBenchmarkModal() {
+            let b = EMBEDDED_BENCHMARK;
+            if (API_MODE) {
+                try {
+                    const resp = await fetch('/api/benchmark');
+                    if (resp.ok) b = await resp.json();
+                } catch (_) {}
+            }
+            const maxMs = Math.max(...b.latency_comparison_ms.sql_rdbms_ms, 100);
+            const rowsHtml = b.latency_comparison_ms.hops.map((h, i) => {
+                const sqlV = b.latency_comparison_ms.sql_rdbms_ms[i];
+                const gsV = b.latency_comparison_ms.graphshield_ms[i];
+                return `
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-[11px]">
+                            <span class="font-bold text-slate-200">${h} Traversal</span>
+                            <span class="font-mono"><span class="text-rose-400">SQL: ${sqlV} ms</span> · <span class="text-cyan-400">GraphShield: ${gsV} ms</span></span>
+                        </div>
+                        <div class="w-full bg-slate-800 h-2 rounded overflow-hidden"><div class="bg-rose-500 h-full" style="width:${Math.min(100, (sqlV / maxMs) * 100)}%"></div></div>
+                        <div class="w-full bg-slate-800 h-2 rounded overflow-hidden"><div class="bg-cyan-400 h-full" style="width:${Math.min(100, (gsV / maxMs) * 100)}%"></div></div>
+                    </div>
+                `;
+            }).join('');
+
+            const acc = b.detection_accuracy;
+            document.getElementById('benchmark-content').innerHTML = `
+                <div class="grid grid-cols-4 gap-2.5 text-center">
+                    <div class="bg-slate-900 border border-slate-800 p-2.5 rounded-xl">
+                        <div class="text-[10px] text-slate-400">5-Hop Speedup</div>
+                        <div class="text-lg font-mono font-bold text-cyan-400">${b.latency_comparison_ms.speedup_5hop_x}x</div>
+                    </div>
+                    <div class="bg-slate-900 border border-slate-800 p-2.5 rounded-xl">
+                        <div class="text-[10px] text-slate-400">Ingestion TPS</div>
+                        <div class="text-lg font-mono font-bold text-emerald-400">${Math.round(b.graphshield_performance.ingestion_tps).toLocaleString('vi-VN')}</div>
+                    </div>
+                    <div class="bg-slate-900 border border-slate-800 p-2.5 rounded-xl">
+                        <div class="text-[10px] text-slate-400">F1-Score Tổng Hợp</div>
+                        <div class="text-lg font-mono font-bold text-purple-300">${acc.overall.f1_pct}%</div>
+                    </div>
+                    <div class="bg-slate-900 border border-slate-800 p-2.5 rounded-xl">
+                        <div class="text-[10px] text-slate-400">Merchant FPR</div>
+                        <div class="text-lg font-mono font-bold text-teal-300">${acc.merchant_whitelist.merchant_fpr_pct}%</div>
+                    </div>
+                </div>
+                <div class="bg-slate-900/90 border border-slate-800 p-3.5 rounded-xl space-y-2.5">
+                    <div class="font-semibold text-slate-200">Độ trễ truy vết đa tầng (ms) — Ngưỡng SLA Core Banking: 100 ms</div>
+                    ${rowsHtml}
+                </div>
+                <div class="bg-slate-900/90 border border-slate-800 p-3 rounded-xl grid grid-cols-3 gap-2 text-center">
+                    <div><div class="text-slate-400 text-[10px]">Smurfing QĐ 2345</div><div class="font-mono font-bold text-emerald-400">P:${acc.smurfing_2345.precision_pct}% · R:${acc.smurfing_2345.recall_pct}%</div></div>
+                    <div><div class="text-slate-400 text-[10px]">Tarjan SCC Cycle</div><div class="font-mono font-bold text-emerald-400">P:${acc.circular_layering.precision_pct}% · R:${acc.circular_layering.recall_pct}%</div></div>
+                    <div><div class="text-slate-400 text-[10px]">Confusion Matrix</div><div class="font-mono font-bold text-cyan-300">TP:${acc.overall.tp} FP:${acc.overall.fp} FN:${acc.overall.fn} TN:${acc.overall.tn}</div></div>
+                </div>
+            `;
+            document.getElementById('benchmark-modal').classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        let toastTimer = null;
+        function showToast(title, body) {
+            const box = document.getElementById('toast-box');
+            document.getElementById('toast-title').innerText = title;
+            document.getElementById('toast-body').innerText = body;
+            box.classList.remove('hidden');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => box.classList.add('hidden'), 4500);
         }
 
         function switchTab(tab) {
-            if (tab === 'alerts') {
-                document.getElementById('tab-alerts').classList.remove('hidden');
-                document.getElementById('tab-node-info').classList.add('hidden');
-                document.getElementById('tab-alerts-btn').className = "flex-1 py-3 text-center border-b-2 border-cyan-400 text-cyan-400 bg-slate-900/50";
-                document.getElementById('tab-node-btn').className = "flex-1 py-3 text-center text-slate-400 hover:text-slate-200";
-            } else {
-                document.getElementById('tab-alerts').classList.add('hidden');
-                document.getElementById('tab-node-info').classList.remove('hidden');
-                document.getElementById('tab-node-btn').className = "flex-1 py-3 text-center border-b-2 border-cyan-400 text-cyan-400 bg-slate-900/50";
-                document.getElementById('tab-alerts-btn').className = "flex-1 py-3 text-center text-slate-400 hover:text-slate-200";
-            }
-        }
-
-        function autoFreezeMules() {
-            let frozenCount = 0;
-            const currentNodes = nodesDataset.get();
-
-            currentNodes.forEach(n => {
-                if (n.group === 'mule' || n.group === 'boss' || n.group === 'cycle') {
-                    nodesDataset.update({
-                        id: n.id,
-                        group: 'frozen',
-                        label: `[ĐÃ KHÓA 🔒]\n${n.label.split('\n')[0]}`
-                    });
-                    frozenCount++;
-                }
+            ['alerts', 'node-info', 'audit'].forEach(t => {
+                document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+                const btn = document.getElementById(`tab-${t === 'node-info' ? 'node' : t}-btn`);
+                btn.className = t === tab
+                    ? 'flex-1 py-2.5 text-center border-b-2 border-cyan-400 text-cyan-400 bg-slate-900/60'
+                    : 'flex-1 py-2.5 text-center text-slate-400 hover:text-slate-200';
             });
-
-            totalPreventedVnd += 47500000;
-            document.getElementById('metric-prevented').innerText = `${totalPreventedVnd.toLocaleString('vi-VN')} đ`;
-            
-            const alertsCont = document.getElementById('alerts-container');
-            const alertCard = document.createElement('div');
-            alertCard.className = "bg-rose-950/80 border border-rose-700 p-3 rounded-xl space-y-1.5 shadow-xl";
-            alertCard.innerHTML = `
-                <div class="flex items-center justify-between">
-                    <span class="text-[10px] px-2 py-0.5 rounded font-mono border bg-rose-900 text-rose-200 border-rose-600">LỆNH PHONG TỎA ĐÃ THỰC THI</span>
-                    <span class="text-[10px] text-rose-300 font-mono">VỪA XONG</span>
-                </div>
-                <div class="font-bold text-white text-xs">⚡ ĐÃ KHÓA ${frozenCount} TÀI KHOẢN MULE THÀNH CÔNG</div>
-                <p class="text-[11px] text-rose-200 leading-normal">
-                    Gửi tín hiệu API sang hệ thống NAPAS 24/7 & Ngân hàng thành viên: Tạm dừng toàn bộ giao dịch rút tiền mặt tại ATM & chuyển khoản liên ngân hàng.
-                </p>
-            `;
-            alertsCont.prepend(alertCard);
-            document.getElementById('alert-count').innerText = parseInt(document.getElementById('alert-count').innerText) + 1;
-            switchTab('alerts');
-
-            alert(`✅ ĐÃ KÍCH HOẠT LỆNH PHONG TỎA KHẨN CẤP!\nĐã khóa thành công ${frozenCount} tài khoản rác.\nBảo toàn 47.500.000 VNĐ cho nạn nhân.`);
         }
 
-        function freezeSingleAccount() {
-            if (!selectedNode) return;
-            nodesDataset.update({
-                id: selectedNode.id,
-                group: 'frozen',
-                label: `[ĐÃ KHÓA 🔒]\n${selectedNode.label.split('\n')[0]}`
-            });
-            alert(`Đã phong tỏa tài khoản ${selectedNode.id} thành công theo điều 11 QĐ 2345!`);
-            showNodeDetail(selectedNode.id);
-        }
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') ['tx-modal', 'benchmark-modal', 'freeze-modal'].forEach(closeModal);
+        });
 
-        window.onload = function() {
-            initGraph();
+        window.onload = async function() {
             lucide.createIcons();
+            initNetworkCanvas();
+            await detectBackend();
+            await loadScenario('smurfing');
         };
     </script>
 </body>

@@ -1,0 +1,78 @@
+{
+  "generated_at": "2026-12-15 01:10:09",
+  "dataset": {
+    "csv_path": "data/simulated_vietqr_napas_5000.csv",
+    "total_transactions": 5000,
+    "total_accounts": 725,
+    "fraud_transactions": 160,
+    "fraud_accounts": 115,
+    "smurfing_rings": 15,
+    "circular_rings": 10,
+    "whitelisted_merchants": 10
+  },
+  "latency_comparison_ms": {
+    "hops": [
+      "2-Hop",
+      "3-Hop",
+      "4-Hop",
+      "5-Hop"
+    ],
+    "sql_rdbms_ms": [
+      3.89,
+      17.05,
+      49.55,
+      94.64
+    ],
+    "graphshield_ms": [
+      0.83,
+      2.99,
+      11.97,
+      12.22
+    ],
+    "speedup_5hop_x": 7.7,
+    "core_banking_sla_ms": 100.0
+  },
+  "graphshield_performance": {
+    "avg_window_eval_ms": 27.95,
+    "p95_window_eval_ms": 33.14,
+    "ingestion_tps": 111914.7,
+    "streaming_eval_tps": 9938.6
+  },
+  "detection_accuracy": {
+    "overall": {
+      "tp": 115,
+      "fp": 0,
+      "fn": 0,
+      "tn": 610,
+      "precision_pct": 100.0,
+      "recall_pct": 100.0,
+      "f1_pct": 100.0,
+      "fpr_pct": 0.0
+    },
+    "smurfing_2345": {
+      "tp": 75,
+      "fp": 0,
+      "fn": 0,
+      "tn": 610,
+      "precision_pct": 100.0,
+      "recall_pct": 100.0,
+      "f1_pct": 100.0,
+      "fpr_pct": 0.0
+    },
+    "circular_layering": {
+      "tp": 40,
+      "fp": 0,
+      "fn": 0,
+      "tn": 610,
+      "precision_pct": 100.0,
+      "recall_pct": 100.0,
+      "f1_pct": 100.0,
+      "fpr_pct": 0.0
+    },
+    "merchant_whitelist": {
+      "total_merchants": 10,
+      "false_positives": 0,
+      "merchant_fpr_pct": 0.0
+    }
+  }
+}
