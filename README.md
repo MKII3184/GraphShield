@@ -9,7 +9,24 @@
 
 > **Nền tảng Middleware An ninh Tài chính Thời gian thực đạt chuẩn Production**  
 > **Live Web Demo (GitHub Pages):** 👉 **[https://mkii3184.github.io/GraphShield/](https://mkii3184.github.io/GraphShield/)**  
+> **Cẩm nang Tự học Toàn tập (Zero-to-Mastery):** 👉 **[`docs/handbook/README.md`](docs/handbook/README.md)** · **Bản Word (.docx):** [`docs/GraphShield_Technical_Handbook.docx`](docs/GraphShield_Technical_Handbook.docx)  
 > **Báo cáo Cuối kỳ (.docx):** [`docs/GraphShield_Final_Project_Report.docx`](docs/GraphShield_Final_Project_Report.docx) · **Slide Thuyết trình (.pptx):** [`docs/GraphShield_Final_Presentation.pptx`](docs/GraphShield_Final_Presentation.pptx)
+
+---
+
+## 📚 Bộ Tài Liệu Tự Học Toàn Tập (Từ Nghiệp Vụ Tới Tech & Code)
+
+Dành cho người mới muốn hiểu thấu toàn bộ dự án từ con số 0 (Nghiệp vụ ngân hàng → Pháp lý VN → Thuật toán đồ thị & ML → Bảo mật Production → Giải phẫu từng hàm code → 15 câu hỏi bảo vệ Hội đồng):
+
+| Phần | Tài liệu | Nội dung trọng tâm |
+| :---: | :--- | :--- |
+| **0** | [`docs/handbook/README.md`](docs/handbook/README.md) | Hiểu GraphShield trong 60 giây, lộ trình đọc & **Từ điển 28 thuật ngữ bình dân** |
+| **1** | [`01_NGHIEP_VU_NGAN_HANG_VA_PHAP_LY.md`](docs/handbook/01_NGHIEP_VU_NGAN_HANG_VA_PHAP_LY.md) | Luồng tiền VietQR/NAPAS, SLA 100ms, QĐ 2345, Smurfing, bùng nổ SQL `SELF-JOIN`, NĐ 13, Luật PCRT |
+| **2** | [`02_THUAT_TOAN_DO_THI_VA_CONG_THUC_RISK.md`](docs/handbook/02_THUAT_TOAN_DO_THI_VA_CONG_THUC_RISK.md) | 4 thuật toán đồ thị (Smurfing 2-hop, Tarjan lặp, `bisect_left` Drain Velocity, Composite Score + `IsolationForest`) **tính tay từng con số** |
+| **3** | [`03_KIEN_TRUC_BAO_MAT_VA_PRODUCTION.md`](docs/handbook/03_KIEN_TRUC_BAO_MAT_VA_PRODUCTION.md) | 10 lớp giáp Production v4.0: AES-256-GCM + AAD, SHA-256 Audit Chain, SQLite WAL, Idempotency, HS256 JWT RBAC, RLock, Circuit Breaker, Docker & CI |
+| **4** | [`04_GIAI_PHAU_MA_NGUON_TUNG_FILE.md`](docs/handbook/04_GIAI_PHAU_MA_NGUON_TUNG_FILE.md) | Bản đồ phụ thuộc & giải phẫu chi tiết 12 module `graphshield/*`, `app.py`, `wsgi.py`, `templates/index.html` (`LocalEngine`) & **đủ 36 test cases** |
+| **5** | [`05_LUONG_CHAY_END_TO_END_VA_CHEAT_SHEET_BAO_VE.md`](docs/handbook/05_LUONG_CHAY_END_TO_END_VA_CHEAT_SHEET_BAO_VE.md) | Truy vết từng miligiây **3 luồng bấm nút End-to-End** + **15 Câu Hỏi – Đáp Phản Biện Hội Đồng** + Checklist demo 3 phút |
+| **📘** | [`docs/GraphShield_Technical_Handbook.docx`](docs/GraphShield_Technical_Handbook.docx) | **Sách Word hoàn chỉnh** biên dịch tự động từ 6 phần trên kèm đủ 5 biểu đồ kỹ thuật (`scripts/build_handbook_docx.py`) |
 
 ---
 
