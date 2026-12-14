@@ -1,0 +1,12 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: "graphshield-aml"
+    metrics_path: "/metrics"
+    static_configs:
+      - targets: ["graphshield:5000"]
+        labels:
+          service: "graphshield-core-aml"
+          compliance: "qd2345-nd13"

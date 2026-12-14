@@ -319,15 +319,15 @@ Giao diện trung tâm điều hành an ninh (`templates/index.html` & `index.ht
 
 ## 6. IMPLEMENTATION & PROTOTYPE (HIỆN THỰC HÓA, API & 4 KỊCH BẢN DEMO)
 
-### 6.1. Cấu trúc mã nguồn mô-đun hóa
-Mã nguồn được tổ chức khoa học, tách biệt hoàn toàn tầng thuật toán lõi, tầng bảo mật dữ liệu, tầng API và bộ kiểm thử tự động:
-* `graphshield/models.py`: Định nghĩa kiểu dữ liệu (`AccountNode`, `TransactionEdge`, `RiskBreakdown`, `AlertEvent`).
-* `graphshield/privacy.py`: Hiện thực `PrivacyVault` (HMAC-SHA256 + Role-based reveal audit) và `IdempotencyStore` (chống nạp trùng giao dịch).
-* `graphshield/engine.py`: Động cơ `TemporalTransactionGraph` cài đặt đầy đủ Fan-out/Fan-in, Tarjan SCC, Drain Velocity dùng `bisect_left`, và Hybrid `IsolationForest`.
-* `graphshield/scenarios.py` & `graphshield/dataset.py`: 4 kịch bản demo trực tiếp và bộ sinh tập dữ liệu mô phỏng 5.000 giao dịch liên ngân hàng (`data/simulated_vietqr_napas_5000.csv`).
-* `app.py`: Máy chủ REST API Flask kết nối trực tiếp động cơ lõi.
-* `templates/index.html` & `index.html`: Giao diện SOC đồng nhất hai chế độ (chạy qua Flask API hoặc chạy độc lập offline / GitHub Pages).
-* `tests/test_graphshield.py`: Bộ **18 kiểm thử tự động (`pytest`)** bao phủ toàn bộ thuật toán và API (18/18 passed).
+### 6.1. Cấu trúc mã nguồn mô-đun hóa đạt chuẩn Production (v4.0)
+Mã nguồn được tổ chức theo kiến trúc phân lớp công nghiệp (Clean Production Architecture) với ứng dụng Flask Factory (`create_app`), cấu hình 12-Factor (`.env.example`, `graphshield/config.py`) và đầy đủ hạ tầng đóng gói vận hành:
+* `graphshield/models.py` & `graphshield/schemas.py`: Định nghĩa mô hình miền và xác thực chặt dữ liệu vào bằng **Pydantic v2** trả mã lỗi chuẩn **RFC 7807 Problem Details**.
+* `graphshield/storage.py` & `graphshield/privacy.py`: Hiện thực lưu trữ bền vững **SQLite WAL**, **Privacy Vault mã hóa tĩnh AES-256-GCM** (PBKDF2-HMAC-SHA256 + AAD chống tráo bản ghi), **Chuỗi kiểm toán chống giả mạo SHA-256 Hash Chain** (`verify_audit_chain()`) và `IdempotencyStore` bền vững qua khởi động lại.
+* `graphshield/security.py` & `graphshield/resilience.py`: Hiện thực xác thực **HS256 JWT & `X-API-Key` RBAC** 4 vai trò (`CORE_GATEWAY`, `SOC_ANALYST`, `AML_COMPLIANCE_OFFICER`, `NHNN_AUDITOR`), **Rate Limiter (`HTTP 429`)**, **Core Banking SLA Circuit Breaker**, **Prometheus MetricsRegistry** và ký số HMAC-SHA256 điện mật NAPAS.
+* `graphshield/engine.py`: Động cơ `TemporalTransactionGraph` an toàn đa luồng (`threading.RLock`), **Tarjan SCC dạng lặp không đệ quy** (xử lý chu trình sâu 2.500+ nút không tràn ngăn xếp), cơ chế **Bounded-Memory Compaction** chống tràn RAM, Drain Velocity (`bisect_left`), và Hybrid `IsolationForest`.
+* `app.py`, `wsgi.py`, `graphshield/openapi.py`: Máy chủ WSGI đa luồng phục vụ `/api/v1/*`, `/healthz`, `/readyz`, `/metrics`, **Swagger OpenAPI 3.1 (`/api/docs`)** và xuất **Hồ sơ STR (`/api/v1/compliance/str-report`)**.
+* `Dockerfile`, `docker-compose.yml`, `deploy/prometheus.yml`, `.github/workflows/ci.yml`: Đóng gói Container Gunicorn non-root, cụm giám sát Prometheus và quy trình CI/CD tự động trên GitHub Actions.
+* `tests/test_graphshield.py` & `tests/test_production_hardening.py`: Bộ **36 kiểm thử tự động (`pytest`)** bao phủ toàn bộ thuật toán đồ thị, giải mã AES-256-GCM, phát hiện giả mạo chuỗi Audit SHA-256, stress test 16 luồng, khôi phục sau sự cố WAL, RBAC 401/403/200, Rate Limit 429 và Circuit Breaker (**36/36 passed**).
 
 ### 6.2. Đặc tả RESTful API (Open Banking Security Endpoints)
 | Method | Endpoint | Chức năng chính | Đầu vào / Cơ chế bảo mật |
@@ -446,8 +446,8 @@ Biểu đồ trên chứng minh ranh giới tách biệt cực kỳ rõ ràng gi
 ### 10.1. Kết luận & Kết quả đạt được
 Dự án **GraphShield** đã xây dựng trọn vẹn từ nền tảng lý thuyết, kiến trúc hệ thống, bộ thuật toán đồ thị kết hợp Học máy đến giao diện demo tương tác và kiểm chứng thực nghiệm:
 1. Giải quyết trúng vấn nạn thời sự nhất của ngành ngân hàng Việt Nam hiện nay: **mạng lưới tài khoản rác và thủ đoạn Smurfing né ngưỡng 10 triệu của Quyết định 2345/QĐ-NHNN**.
-2. Hiện thực hóa thành công động cơ đồ thị thực sự (không dùng luật cứng đơn giản) đạt **100% F1-Score**, **0% False Positive trên Merchant Whitelist**, tốc độ nạp **111.914 TPS**, và độ trễ 5-hop **12.22 ms** (nhanh hơn **7.7x** SQL RDBMS trên 5.000 giao dịch), vượt qua **18/18 ca kiểm thử tự động (`pytest`)**.
-3. Tích hợp thực tế các chuẩn mực kỹ thuật và pháp lý cao nhất: **Nghị định 13/2023/NĐ-CP** (HMAC-SHA256 Privacy Vault), **Idempotency-Key** chống trùng lặp, và biên bản điện mật phong tỏa **NAPAS 24/7**.
+2. Hiện thực hóa thành công động cơ đồ thị chuẩn Production (`v4.0`) đạt **100% F1-Score**, **0% False Positive trên Merchant Whitelist**, tốc độ nạp **111.914 TPS**, độ trễ 5-hop **12.22 ms** (nhanh hơn **7.7x** SQL RDBMS), xử lý chu trình sâu 2.500 tầng không tràn stack, an toàn 16 luồng đồng thời, vượt qua **36/36 ca kiểm thử tự động (`pytest`)** và tích hợp CI/CD GitHub Actions + Docker Compose + Prometheus.
+3. Tích hợp thực tế các chuẩn mực bảo mật và pháp lý cao nhất: **AES-256-GCM Encrypted Privacy Vault**, **SHA-256 Tamper-Evident Audit Chain**, **HS256 JWT RBAC**, **Pydantic v2 / RFC 7807**, **Rate Limiter & Circuit Breaker**, **OpenAPI 3.1 Swagger Docs**, xuất **Hồ sơ STR** theo Luật PCRT 14/2022/QH15 và biên bản điện mật ký số HMAC-SHA256 **NAPAS 24/7**.
 
 ### 10.2. Hạn chế hiện tại của bản thử nghiệm (Prototype Limitations)
 * Dữ liệu đánh giá hiện tại là tập dữ liệu mô phỏng chuẩn hóa (5.000 giao dịch) do giới hạn bảo mật không thể tiếp cận dữ liệu giao dịch thực của ngân hàng thương mại.

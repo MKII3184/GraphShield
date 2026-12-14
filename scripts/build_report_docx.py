@@ -293,7 +293,7 @@ def build_docx() -> Path:
 
     p_brand = doc.add_paragraph()
     p_brand.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    rb = p_brand.add_run("GRAPHIELD v3.0")
+    rb = p_brand.add_run("GRAPHIELD v4.0 PRODUCTION")
     rb.font.name = "Times New Roman"
     rb.font.size = Pt(30)
     rb.font.bold = True
@@ -320,11 +320,11 @@ def build_docx() -> Path:
         [
             ["Môn học", "Công nghệ tài chính và ứng dụng (FinTech)"],
             ["Lĩnh vực trọng tâm", "Fraud Detection (AML/FDS) · RegTech · Open Banking Security · Graph Data Science"],
-            ["Công nghệ cốt lõi", "Temporal Directed Graph · Tarjan SCC O(|V|+|E|) · IsolationForest ML · Salted HMAC-SHA256 · Flask REST API"],
+            ["Công nghệ cốt lõi", "Thread-Safe Temporal Graph · Iterative Tarjan SCC · IsolationForest ML · AES-256-GCM Vault · SHA-256 Audit Chain · JWT RBAC · Docker/Prometheus"],
             ["GitHub Repository", "https://github.com/MKII3184/GraphShield"],
             ["Live Web Demo", "https://mkii3184.github.io/GraphShield/"],
             ["Tập dữ liệu thực nghiệm", "5.000 giao dịch liên ngân hàng mô phỏng VietQR / NAPAS 24/7 (725 tài khoản, 12 ngân hàng VN)"],
-            ["Kết quả kiểm chứng", "100% F1-Score · 0.0% Merchant FPR · Độ trễ 5-Hop: 12.22 ms (nhanh hơn 7.7x SQL RDBMS) · 18/18 Pytest Passed"],
+            ["Kết quả kiểm chứng", "100% F1-Score · 0.0% Merchant FPR · 5-Hop: 12.22 ms (7.7x SQL) · 36/36 Pytest Passed · GitHub Actions CI"],
             ["Thời gian hoàn thiện", "Học kỳ I — Năm học 2025–2026"],
         ],
         col_widths_cm=[5.2, 11.3],
@@ -582,7 +582,7 @@ def build_docx() -> Path:
     add_bullet(doc, "Kịch bản 2 — Smurfing né QĐ 2345 (smurfing): ", "Nạn nhân Đặng Thu Hoa chuyển 4 lệnh 9.2M–9.8M VND (tổng 38.1 triệu VND) vào 4 tài khoản rác mới lập 2–5 ngày, sau đó xả 99.5% về MASTER_ATM trong 62–70 giây. Kết quả: 4 Mule đạt 94/100, MASTER_ATM đạt 99/100 (BLOCK_AND_FREEZE), nạn nhân đạt PROTECTIVE_HOLD. Nút Phong tỏa khóa trọn 5 tài khoản tội phạm, bảo toàn 38.100.000 VND.")
     add_bullet(doc, "Kịch bản 3 — Rửa tiền vòng tròn (circular): ", "248 triệu VND xoay vòng qua 4 ngân hàng VCB -> MB -> TCB -> VPB -> VCB với mức hao hụt 3.2%. Thuật toán Tarjan SCC phát hiện trọn chu trình 4 tầng, chấm 88–99/100 (BLOCK_AND_FREEZE).")
     add_bullet(doc, "Kịch bản 4 — Chống chặn nhầm Merchant (merchant_whitelist): ", "Highlands Coffee VN (ENTERPRISE, MST 0309965814, thâm niên 1.150 ngày) nhận 8 giao dịch VietQR liên tiếp (kể cả đơn catering 9.5 triệu) nhưng Drain Rate = 0% -> Risk chỉ 5/100 (ALLOW), khẳng định 0% False Positive.")
-    add_bullet(doc, "Kiểm thử tự động (Pytest Suite): ", "Toàn bộ 18/18 ca kiểm thử đơn vị và tích hợp API trong tests/test_graphshield.py đã chạy thành công 100%.")
+    add_bullet(doc, "Kiểm thử Production & CI/CD (Pytest Suite): ", "Toàn bộ 36/36 ca kiểm thử (bao gồm mã hóa AES-256-GCM chống tráo bản ghi AAD, phát hiện chỉnh sửa trái phép chuỗi băm SHA-256 Audit Ledger, khôi phục dữ liệu sau sự cố WAL, Tarjan lặp trên chu trình sâu 2.500 tầng, stress test 16 luồng đồng thời, RBAC 401/403/200, Rate Limiter 429, Circuit Breaker, Prometheus /metrics và OpenAPI 3.1) đã vượt qua 100% cùng GitHub Actions CI tự động.")
 
     # =========================================================================
     # CHAPTER 7: BUSINESS MODEL

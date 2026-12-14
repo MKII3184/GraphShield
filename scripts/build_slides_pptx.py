@@ -86,7 +86,7 @@ def _add_header(slide, section_tag: str, title: str, slide_num: int, total_slide
     tf_f.margin_left = tf_f.margin_top = 0
     _add_styled_run(
         tf_f.paragraphs[0],
-        f"GraphShield v3.0 · FinTech Final Project (QĐ 2345/QĐ-NHNN & NĐ 13/2023/NĐ-CP)        |        Slide {slide_num} / {total_slides}",
+        f"GraphShield v4.0 Production · FinTech Final Project (QĐ 2345/QĐ-NHNN & NĐ 13/2023/NĐ-CP)     |     Slide {slide_num} / {total_slides}",
         9.5,
         MUTED,
     )
@@ -197,7 +197,7 @@ def build_pptx() -> Path:
     _add_styled_run(tf.paragraphs[0], "FINTECH FINAL PROJECT · CORE BANKING REAL-TIME SECURITY MIDDLEWARE", 12.5, EMERALD, bold=True)
     p2 = tf.add_paragraph()
     p2.space_before = Pt(8)
-    _add_styled_run(p2, "GraphShield v3.0", 48, WHITE, bold=True)
+    _add_styled_run(p2, "GraphShield v4.0 Production", 44, WHITE, bold=True)
 
     tb_sub = s1.shapes.add_textbox(Inches(0.85), Inches(2.60), Inches(11.5), Inches(1.3))
     tfs = tb_sub.text_frame
@@ -537,12 +537,12 @@ def build_pptx() -> Path:
     _add_header(s12, "11 · Conclusion & Future Development", "Tổng kết Thành tựu & Lộ trình Công nghệ Tương lai", 12)
     _add_card(
         s12, 0.55, 1.42, 5.95, 3.68,
-        "Kết quả Đạt được của Dự án",
+        "Kết quả Đạt được của Dự án (v4.0 Production)",
         [
-            "• Giải quyết trúng vấn nạn cấp bách nhất của ngân hàng số Việt Nam hậu QĐ 2345.",
-            "• Động cơ đồ thị thật: Fan-out/in + Tarjan SCC + Drain Velocity + IsolationForest.",
-            "• Hiệu năng vượt trội: 5-Hop 12.22 ms (7.7x SQL), 111.914 TPS, 100% F1, 0% Merchant FPR.",
-            "• Hoàn thiện trọn bộ: Backend Flask, Zero-Jitter SOC UI, GitHub Pages Live Demo & 18/18 Pytest Passed.",
+            "• Động cơ đồ thị đa luồng (RLock) + Tarjan SCC lặp (vượt 2.500 tầng) + IsolationForest + Bounded RAM.",
+            "• An ninh cấp ngân hàng: AES-256-GCM Vault, SHA-256 Audit Chain, JWT RBAC, Rate Limit & Circuit Breaker.",
+            "• Hiệu năng: 5-Hop 12.22 ms (7.7x SQL), 111.914 TPS, 100% F1, 0% Merchant FPR.",
+            "• Vận hành Production: Docker Compose + Prometheus /metrics + OpenAPI 3.1 + 36/36 Pytest + GitHub CI.",
         ],
         EMERALD,
     )

@@ -20,7 +20,7 @@
 9. **Slide 9 – Detection Accuracy & Risk Explainability:** Nhúng `docs/diagrams/detection_accuracy_metrics.png` & `risk_score_decomposition.png` (**100% Precision/Recall/F1** trên 5.000 GD, **0.0% FPR** trên 10 chuỗi Merchant).
 10. **Slide 10 – Business Model Canvas & Lộ trình thương mại hóa:** Mô hình B2B SaaS & On-Premise License cho Ngân hàng thương mại, Ví điện tử và NAPAS; lộ trình 3 giai đoạn qua Sandbox NHNN.
 11. **Slide 11 – Security, Risk & Legal Compliance:** Tuân thủ trọn gói QĐ 2345/QĐ-NHNN, Nghị định 13/2023/NĐ-CP, Luật PCRT 14/2022/QH15, Nghị định 53/2022/NĐ-CP và ma trận quản trị rủi ro.
-12. **Slide 12 – Conclusion & Future Work:** Tổng kết kết quả (18/18 pytest passed) và định hướng tương lai (Temporal GNN, Federated Graph Learning liên ngân hàng, Behavioral Biometrics).
+12. **Slide 12 – Conclusion & Future Work:** Tổng kết kết quả (**36/36 pytest passed**, AES-256-GCM Vault, SHA-256 Audit Chain, Docker + Prometheus + GitHub Actions CI) và định hướng tương lai (Temporal GNN, Federated Graph Learning liên ngân hàng, Behavioral Biometrics).
 
 ---
 
@@ -42,12 +42,12 @@
   > *(Mở trình duyệt tại `http://127.0.0.1:5000` — lưu ý chỉ rõ huy hiệu `LIVE PYTHON ENGINE` và đồ thị hoàn toàn tĩnh, rõ nét)*
   > 1. **Kịch bản 1 (`VietQR Thường Ngày`):** *"Các nút xanh lá, điểm rủi ro chỉ 5–14/100, quyết định ALLOW."*
   > 2. **Kịch bản 2 (`Smurfing Né QĐ 2345`):** *"Nạn nhân Đặng Thu Hoa bị thao túng chuyển 4 lệnh 9.2–9.8 triệu vào 4 tài khoản rác mới mở 2–5 ngày, rồi gom về MASTER_ATM trong 95 giây. Nhấp vào `MULE_1`: bảng bên phải hiện rõ 4 thanh phân rã điểm rủi ro tổng `94/100`, Drain Rate `99.5%`, Holding Time `62s`, IsolationForest `65%`. Đáng chú ý, tài khoản nạn nhân chỉ bị `PROTECTIVE_HOLD` để bảo vệ chứ không bị khóa oan như tội phạm."*
-  > 3. **Thao tác `Ẩn danh NĐ 13: ON`:** *"Khi bật công tắc tuân thủ Nghị định 13, toàn bộ STK lập tức biến thành mã băm `hash_...` và che tên khách hàng. Chỉ khi Cán bộ AML bấm `Giải mã Vault NĐ 13`, hệ thống mới cấp quyền xem gốc và ghi vào tab `Audit Log`."*
-  > 4. **Thao tác `Giả lập GD VietQR` & `Idempotency-Key`:** *"Em tiêm trực tiếp một tài khoản rác `MULE_5` nhận 9.6 triệu -> Đồ thị cập nhật ngay dưới 15ms. Nếu bấm gửi trùng Key, hệ thống tự động chặn nạp trùng."*
+  > 3. **Thao tác `Ẩn danh NĐ 13: ON` & Công tắc `JWT RBAC`:** *"Khi bật công tắc tuân thủ Nghị định 13, toàn bộ STK lập tức biến thành mã băm `hash_...` và lưu mã hóa tĩnh bằng AES-256-GCM trong SQLite WAL. Nếu chuyển vai trò JWT sang `SOC_ANALYST` rồi bấm `Giải mã Vault`, server trả ngay **`HTTP 403 Forbidden`** và ghi sự kiện từ chối vào Chuỗi Hash Audit SHA-256! Chỉ khi chuyển sang `AML_OFFICER`, hệ thống mới giải mã thành công và bấm `Xác thực Chuỗi Hash SHA-256` xác nhận 100% nguyên vẹn chưa bị can thiệp."*
+  > 4. **Thao tác `Giả lập GD` & `Xuất STR` + `OpenAPI`:** *"Em tiêm trực tiếp tài khoản rác `MULE_5` nhận 9.6 triệu -> Pydantic v2 kiểm định và đồ thị cập nhật dưới 15ms; gửi lặp cùng Idempotency-Key sẽ bị chặn. Ngoài ra có nút **Xuất STR** xuất hồ sơ Luật PCRT 14/2022 và trang **OpenAPI 3.1 Swagger (`/api/docs`)** cùng **Prometheus `/metrics`** sẵn sàng kết nối hạ tầng ngân hàng."*
   > 5. **Kịch bản 4 (`Merchant Whitelist`) & `KHÓA KHẨN CẤP MULE`:** *"Sang kịch bản 4: Highlands Coffee nhận 8 lượt VietQR kể cả đơn 9.5 triệu vẫn giữ Risk `5/100` (0% chặn nhầm). Quay lại Smurfing và bấm **KHÓA KHẨN CẤP MULE**: hệ thống xuất biên bản điện mật `NAPAS-FRZ-...`, đóng băng 5 tài khoản rác/trùm và bảo toàn 38.100.000đ."*
 
 * **Phút 09:00 – 12:30 (Slide 8–12): Thực nghiệm, Business Model, Pháp lý & Kết luận**
-  > *"Trên tập 5.000 giao dịch liên ngân hàng mô phỏng, truy vấn 5-hop của SQL RDBMS tăng vọt lên 94.64 ms (tiệm cận ngưỡng SLA 100 ms), trong khi GraphShield chỉ mất **12.22 ms** — nhanh hơn **7.7 lần**, đạt tốc độ nạp **111.914 TPS**, **100% Precision/Recall/F1** và **0% False Positive** trên toàn bộ 10 chuỗi bán lẻ. Hệ thống đã vượt qua 18/18 bộ kiểm thử tự động `pytest`.
+  > *"Trên tập 5.000 giao dịch liên ngân hàng mô phỏng, truy vấn 5-hop của SQL RDBMS tăng vọt lên 94.64 ms (tiệm cận ngưỡng SLA 100 ms), trong khi GraphShield chỉ mất **12.22 ms** — nhanh hơn **7.7 lần**, đạt tốc độ nạp **111.914 TPS**, **100% Precision/Recall/F1** và **0% False Positive** trên toàn bộ 10 chuỗi bán lẻ. Hệ thống đã đạt chuẩn Production với Docker Compose, Prometheus, GitHub Actions CI và vượt qua **36/36 kiểm thử tự động `pytest`** (bao gồm stress test 16 luồng, Tarjan sâu 2.500 tầng, kiểm thử giả mạo AES-256-GCM và chuỗi Audit SHA-256).
   > Về thương mại, GraphShield cung cấp theo mô hình B2B SaaS và On-Premise License tuân thủ tuyệt đối Nghị định 53 về lưu trữ dữ liệu tại Việt Nam. Xin cảm ơn thầy cô và mời thầy cô đặt câu hỏi phản biện!"*
 
 ---

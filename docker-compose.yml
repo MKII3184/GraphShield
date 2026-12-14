@@ -1,0 +1,40 @@
+services:
+  graphshield:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: graphshield-aml-api
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      GRAPHSHIELD_ENV: production
+      GRAPHSHIELD_DB_PATH: /app/data/graphshield_state.db
+      GRAPHSHIELD_MASTER_KEY: ${GRAPHSHIELD_MASTER_KEY:-GS_PROD_AES256_KEY_SET_IN_ENV_2026}
+      GRAPHSHIELD_ND13_SALT: ${GRAPHSHIELD_ND13_SALT:-GS_ND13_SALT_SET_IN_ENV_2026}
+      GRAPHSHIELD_JWT_SECRET: ${GRAPHSHIELD_JWT_SECRET:-GS_JWT_SECRET_SET_IN_ENV_2026}
+      NAPAS_WEBHOOK_SECRET: ${NAPAS_WEBHOOK_SECRET:-GS_NAPAS_SECRET_SET_IN_ENV_2026}
+      GRAPHSHIELD_STRICT_AUTH: ${GRAPHSHIELD_STRICT_AUTH:-false}
+      GRAPHSHIELD_DEMO_AUTH_ENABLED: ${GRAPHSHIELD_DEMO_AUTH_ENABLED:-true}
+      GRAPHSHIELD_RATE_LIMIT_PER_MIN: ${GRAPHSHIELD_RATE_LIMIT_PER_MIN:-600}
+    volumes:
+      - graphshield_data:/app/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/readyz', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: graphshield-prometheus
+    restart: unless-stopped
+    depends_on:
+      - graphshield
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./deploy/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+
+volumes:
+  graphshield_data:

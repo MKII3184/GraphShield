@@ -7,5 +7,12 @@ __pycache__/
 .venv
 env/
 venv/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite3
 .DS_Store
 Thumbs.db
+dist/
+build/
+*.egg-info/

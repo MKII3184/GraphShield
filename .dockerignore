@@ -1,0 +1,13 @@
+.git
+.github
+.pytest_cache
+__pycache__
+*.pyc
+*.db
+*.db-wal
+*.db-shm
+.env
+docs/GraphShield_Final_Project_Report.docx
+docs/GraphShield_Final_Presentation.pptx
+tests/
+scripts/

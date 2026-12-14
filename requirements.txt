@@ -1,5 +1,11 @@
-# Core Web API & Real-time Graph / Hybrid ML Engine
+# Core Production Web API, Validation, Security & Cryptography
 Flask>=3.0.0
+pydantic>=2.6.0
+cryptography>=42.0.0
+gunicorn>=22.0.0; sys_platform != "win32"
+waitress>=3.0.0; sys_platform == "win32"
+
+# Real-time Graph & Hybrid ML Anomaly Engine
 numpy>=1.26.0
 scikit-learn>=1.5.0
 
